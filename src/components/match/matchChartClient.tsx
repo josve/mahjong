@@ -6,7 +6,7 @@ import {capitalize, formatDate} from "@/lib/formatting";
 import {MatchChartResponse} from "@/types/api";
 import {Hand, TeamIdToPlayerIds} from "@/types/db";
 import {HandWithScore} from "@/types/components";
-import {EChartsOption} from "echarts-for-react/src/types";
+import type {EChartsOption} from "echarts-for-react";
 import Confetti from 'react-confetti'
 import LastRoundDisplay from "@/components/match/LastRoundDisplay";
 import MatchStandings, {standingsTeams} from "@/components/match/MatchStandings";
