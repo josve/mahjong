@@ -11,10 +11,35 @@ interface PlayerScoresChartProps {
 const numberFormat = new Intl.NumberFormat("sv-SE");
 const formatScore = (value: number) => numberFormat.format(value);
 
-// "2026-03-14" -> "14/3"
-const formatDateLabel = (label: string) => {
-  const [, month, day] = label.split("-");
-  return `${Number(day)}/${Number(month)}`;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const monthFormat = new Intl.DateTimeFormat("sv-SE", {month: "short", year: "2-digit"});
+
+// Labels are "YYYY-MM-DD". Pick a label granularity that suits the length of the period:
+// days for up to a year, months for up to three years, and years for anything longer.
+const createDateAxisLabel = (labels: string[]) => {
+  const spanDays = labels.length > 1 ?
+      (Date.parse(labels[labels.length - 1]) - Date.parse(labels[0])) / DAY_MS :
+      0;
+  // Only label the first game of each new year/month, so the same text is not repeated.
+  const firstInPeriod = (periodLength: number) => (index: number) =>
+      index === 0 || labels[index].slice(0, periodLength) !== labels[index - 1].slice(0, periodLength);
+
+  if (spanDays > 3 * 365) {
+    return {interval: firstInPeriod(4), formatter: (label: string) => label.slice(0, 4)};
+  }
+  if (spanDays > 365) {
+    return {
+      interval: firstInPeriod(7),
+      formatter: (label: string) => monthFormat.format(new Date(`${label.slice(0, 7)}-01T12:00:00`)),
+    };
+  }
+  // "2026-03-14" -> "14/3"
+  return {
+    formatter: (label: string) => {
+      const [, month, day] = label.split("-");
+      return `${Number(day)}/${Number(month)}`;
+    },
+  };
 };
 
 const PlayerScoresChart: React.FC<PlayerScoresChartProps> = ({
@@ -69,7 +94,7 @@ const PlayerScoresChart: React.FC<PlayerScoresChartProps> = ({
       type: "category",
       boundaryGap: false,
       data: stats.labels,
-      axisLabel: {color: "#777", hideOverlap: true, formatter: formatDateLabel},
+      axisLabel: {color: "#777", hideOverlap: true, ...createDateAxisLabel(stats.labels)},
       axisTick: {show: false},
       axisLine: {lineStyle: {color: "#ccc"}},
     },

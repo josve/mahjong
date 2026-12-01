@@ -328,3 +328,39 @@ export const session: Session = {
         email: "anna@example.com",
     },
 };
+
+/**
+ * Statistics for a long history (many years, hundreds of games), similar to production.
+ * Used to check how charts cope with long periods and many data points.
+ */
+export function createLongHistoryStats(): MahjongStats {
+    const random = createRandom(2008);
+    const allTeamIds = Object.keys(teamIdToPlayerIds);
+    const start = new Date(2008, 7, 21).getTime();
+    const games: GameWithHands[] = [];
+    let time = start;
+    for (let i = 0; time < now - DAY; i++) {
+        const teamIds: string[] = [];
+        while (teamIds.length < 4) {
+            const candidate = allTeamIds[Math.floor(random() * allTeamIds.length)];
+            const overlaps = teamIds.some((id) =>
+                teamIdToPlayerIds[id].some((p) => teamIdToPlayerIds[candidate].includes(p)));
+            if (!overlaps) {
+                teamIds.push(candidate);
+            }
+        }
+        games.push(createGame({
+            gameId: `long-${i}`,
+            name: `Match ${i + 1}`,
+            teamIds: teamIds as [string, string, string, string],
+            start: new Date(time),
+            numRounds: 8 + Math.floor(random() * 10),
+            seed: 1000 + i,
+        }));
+        time += (3 + Math.floor(random() * 25)) * DAY;
+    }
+    const stats = new MahjongStats(allTeamsAndPlayers, teamAndPlayerColors, teamIdToPlayerIds);
+    games.forEach((game, index) => stats.addGame(game, index));
+    stats.finish();
+    return stats;
+}
