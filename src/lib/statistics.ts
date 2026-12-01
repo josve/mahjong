@@ -38,6 +38,8 @@ export class PlayerData {
     public wins: number = 0;
     public sumHands: number = 0;
     public numHands: number = 0;
+    /** Played rounds, not counting the round 0 rows that only record the starting seats. */
+    public numRounds: number = 0;
     public stdDev: number = 0;
     public allHands: number[] = [];
     public allHandsNoTeams: number[] = [];
@@ -90,6 +92,9 @@ export class PlayerData {
             this.allScoresNoTeams.push(hand.HAND_SCORE);
         }
         this.numHands++;
+        if (hand.ROUND > 0) {
+            this.numRounds++;
+        }
         if (hand.WIND in this.windHands) {
             this.windHands[hand.WIND]++;
             if (hand.IS_WINNER) {
