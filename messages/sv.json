@@ -139,8 +139,10 @@
     },
     "mahjongWinsTooltip": "{wins} vinster på {rounds} omgångar ({rate})",
     "average": "Snitt",
-    "highRollerTooltip": "Spel #{game}: {hand}",
-    "highRollerTeamNote": "Streckade cirklar är från när man spelat i lag.",
+    "highRollerTitle": "High rollers över tid (händer över 100)",
+    "highRollerTooltip": "{date}: {hand}",
+    "highRollerTeamTooltip": "{date}: {hand} (i lag)",
+    "highRollerTeamNote": "Ihåliga cirklar är från när man spelat i lag. Större cirkel betyder större hand.",
     "longestStreak": "längsta {streak}",
     "badgeValues": {
       "count": "Antal",

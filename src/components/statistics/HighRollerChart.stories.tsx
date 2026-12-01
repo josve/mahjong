@@ -1,6 +1,6 @@
 import type {Meta, StoryObj} from "@storybook/nextjs-vite";
 import HighRollerChart from "@/components/statistics/HighRollerChart";
-import {createStats} from "@/stories/fixtures";
+import {createLongHistoryStats, createStats} from "@/stories/fixtures";
 
 const meta = {
     title: "Components/Statistics/HighRollerChart",
@@ -18,4 +18,8 @@ export const PlayersOnly: Story = {};
 
 export const IncludingTeams: Story = {
     args: {includeTeams: true},
+};
+
+export const ManyYears: Story = {
+    args: {stats: createLongHistoryStats(), includeTeams: true},
 };

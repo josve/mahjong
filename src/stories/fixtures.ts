@@ -356,6 +356,8 @@ export function createLongHistoryStats(): MahjongStats {
             start: new Date(time),
             numRounds: 8 + Math.floor(random() * 10),
             seed: 1000 + i,
+            // Now and then somebody gets a limit hand.
+            limitHandInRound: random() < 0.08 ? 1 + Math.floor(random() * 8) : undefined,
         }));
         time += (3 + Math.floor(random() * 25)) * DAY;
     }
