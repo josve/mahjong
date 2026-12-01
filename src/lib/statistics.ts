@@ -17,6 +17,23 @@ export interface ComebackInfo {
     isTeam: boolean;
 }
 
+/** How one team (or player) did in one game. */
+export interface GameRecord {
+    gameIndex: number;
+    /** Score in this game; for a player in a team, their half of the team score. */
+    score: number;
+    /** 1 for the winner of the game; teams with the same score share the placement. */
+    placement: number;
+    rounds: number;
+    wins: number;
+}
+
+/** The result of one game: the four teams with their scores, used for ratings. */
+export interface GameResult {
+    gameIndex: number;
+    teams: { id: string, score: number }[];
+}
+
 export interface WindRecord {
     E: number;
     N: number;
@@ -61,6 +78,8 @@ export class PlayerData {
     public playerIds: string[];
     public color: string;
     public numGames: number = 0;
+    /** One record per played game, in game order. */
+    public gameHistory: GameRecord[] = [];
 
     constructor(playerOrTeam: PlayerOrTeam, playerIds: string[], color: string) {
         this.id = playerOrTeam.id;
@@ -161,6 +180,7 @@ export class MahjongStats {
     public idToPlayerData: IdToPlayerData = {};
     public playerDataList: PlayerData[] = [];
     public labels: string[] = [];
+    public gameResults: GameResult[] = [];
 
     constructor(allTeamsAndPlayers: PlayerOrTeam[],
                 teamAndPlayerColors: IdToColorMap,
@@ -248,6 +268,32 @@ export class MahjongStats {
 
         this.processComeback(game, gameIndex);
         this.processHandBadges(game);
+        this.processGameResult(game, gameIndex);
+    }
+
+    private processGameResult(game: GameWithHands, gameIndex: number) {
+        const teamIds = [game.TEAM_ID_1, game.TEAM_ID_2, game.TEAM_ID_3, game.TEAM_ID_4];
+        const results = teamIds.map(id => {
+            const hands = game.hands.filter(hand => hand.TEAM_ID === id && hand.ROUND > 0);
+            return {
+                id,
+                score: hands.reduce((sum, hand) => sum + hand.HAND_SCORE, 0),
+                rounds: hands.length,
+                wins: hands.filter(hand => hand.IS_WINNER).length,
+            };
+        });
+        this.gameResults.push({gameIndex, teams: results.map(({id, score}) => ({id, score}))});
+
+        for (const result of results) {
+            const placement = 1 + results.filter(other => other.score > result.score).length;
+            const teamData = this.idToPlayerData[result.id];
+            const record = {gameIndex, placement, rounds: result.rounds, wins: result.wins};
+            teamData.gameHistory.push({...record, score: result.score});
+            for (const playerId of teamData.playerIds) {
+                const share = teamData.playerIds.length > 1 ? result.score / teamData.playerIds.length : result.score;
+                this.idToPlayerData[playerId].gameHistory.push({...record, score: share});
+            }
+        }
     }
 
     private processHandBadges(game: GameWithHands) {
