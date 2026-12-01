@@ -201,19 +201,20 @@
     "basicTitle": "Ordinarie poäng",
     "exposed": "Öppen",
     "concealed": "Dold",
+    "pung": "Tretal",
+    "kong": "Fyrtal",
     "basic": {
-      "pungSimples": "Tretal 2-8",
-      "pungTerminals": "Tretal 1, 9",
-      "pungWinds": "Tretal vindar",
-      "pungDragons": "Tretal drakar",
-      "kongSimples": "Fyrtal 2-8",
-      "kongTerminals": "Fyrtal 1, 9",
-      "kongWinds": "Fyrtal vindar",
-      "kongDragons": "Fyrtal drakar",
+      "simples": "2–8",
+      "terminals": "1, 9",
+      "winds": "Vindar",
+      "dragons": "Drakar"
+    },
+    "other": {
       "pairDragons": "Par drakar",
       "pairOwnWind": "Par egen vind",
       "flowerSeason": "Blomma/årstid"
     },
+    "flowerSeasonNote": "Räknas alltid som öppen",
     "multipliersTitle": "Multiplikatorer",
     "multipliers": {
       "ownWind": "Tretal eller fyrtal egen vind",
