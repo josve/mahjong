@@ -132,6 +132,13 @@
     "averageHand": "Medelpoäng (omgång)",
     "mahjongWinsTitle": "Totala Mahjong-vinster per spelare",
     "mahjongWinsSeries": "Mahjong-vinster",
+    "mahjongWinRateTitle": "Andel vunna omgångar per spelare",
+    "mahjongWinValues": {
+      "count": "Antal",
+      "rate": "Vinstprocent"
+    },
+    "mahjongWinsTooltip": "{wins} vinster på {rounds} omgångar ({rate})",
+    "average": "Snitt",
     "highRollerTooltip": "Spel #{game}: {hand}",
     "highRollerTeamNote": "Streckade cirklar är från när man spelat i lag.",
     "longestStreak": "längsta {streak}",
