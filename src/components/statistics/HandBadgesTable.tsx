@@ -7,10 +7,10 @@ import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import {Box, Chip, ToggleButton, ToggleButtonGroup, Typography} from "@mui/material";
-import {SxProps, Theme} from "@mui/material/styles";
 import {MahjongStats, PlayerData} from "@/lib/statistics";
 import {HAND_BADGES, HandBadgeLabelKey} from "@/components/match/HandBadges";
 import {useTranslations} from "next-intl";
+import {stickyColumn} from "@/components/statistics/stickyColumn";
 
 interface HandBadgesTableProps {
     stats: MahjongStats;
@@ -33,30 +33,6 @@ const perGameFormat = new Intl.NumberFormat("sv-SE", {minimumFractionDigits: 2, 
 
 const totalCount = (counts: { [badgeId: string]: number }) =>
     Object.values(counts).reduce((sum, count) => sum + count, 0);
-
-/** The player column stays visible while the badge columns are scrolled horizontally. */
-const stickyColumn = (scrolled: boolean): SxProps<Theme> => ({
-    position: "sticky",
-    left: 0,
-    zIndex: 2,
-    backgroundColor: "var(--background-color)",
-    whiteSpace: "nowrap",
-    // Borders and box shadows are not painted on sticky cells in a collapsed table,
-    // so the edge shown while scrolled is drawn with a pseudo-element instead.
-    "&::after": {
-        content: '""',
-        position: "absolute",
-        top: 0,
-        right: -8,
-        bottom: 0,
-        width: 8,
-        pointerEvents: "none",
-        borderLeft: "1px solid rgba(224, 224, 224, 1)",
-        background: "linear-gradient(to right, rgba(0, 0, 0, 0.12), transparent)",
-        opacity: scrolled ? 1 : 0,
-        transition: "opacity 0.2s",
-    },
-});
 
 const HandBadgesTable: React.FC<HandBadgesTableProps> = ({
                                                              stats,
