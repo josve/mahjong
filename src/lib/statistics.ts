@@ -291,17 +291,20 @@ export class MahjongStats {
                     (cumulativeScores.get(hand.TEAM_ID) || 0) + hand.HAND_SCORE);
             }
 
-            // Determine positions after this round
-            const sorted = Array.from(cumulativeScores)
-                .sort((a, b) => b[1] - a[1]);
-            const lastTeamId = sorted[sorted.length - 1][0];
-            const leaderScore = sorted[0][1];
-            const lastScore = sorted[sorted.length - 1][1];
-
-            wasInLast.set(lastTeamId, true);
+            // Determine positions after this round. Everybody sharing the lowest score is last,
+            // but only when they are actually behind: after round 0 all scores are still 0.
+            const scores = Array.from(cumulativeScores.values());
+            const leaderScore = Math.max(...scores);
+            const lastScore = Math.min(...scores);
             const currentDeficit = leaderScore - lastScore;
-            if (currentDeficit > (maxDeficit.get(lastTeamId) || 0)) {
-                maxDeficit.set(lastTeamId, currentDeficit);
+            if (currentDeficit <= 0) {
+                continue;
+            }
+            for (const [teamId, score] of cumulativeScores) {
+                if (score === lastScore) {
+                    wasInLast.set(teamId, true);
+                    maxDeficit.set(teamId, Math.max(maxDeficit.get(teamId) || 0, currentDeficit));
+                }
             }
         }
 

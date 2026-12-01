@@ -157,12 +157,13 @@
     "comeback": {
       "title": "Comeback",
       "description": "registreras när en spelare vinner ett spel trots att ha legat på sista plats under spelets gång. Ju större poängunderlaget var, desto mer imponerande comeback.",
-      "biggest": "Största comebacken",
-      "biggestDescription": "vände {deficit} poängs underläge till vinst (spel #{game})",
+      "biggest": "Största comebacks",
+      "biggestDescription": "vände {deficit} poängs underläge till vinst",
       "none": "Inga comebacks registrerade.",
-      "total": "Totalt: {count} comebacks",
-      "tooltip": "Spel #{game}: Vände {deficit} poängs underläge från sista plats",
-      "footnote": "Comeback = vann spelet trots att ha legat sist. Halvtransparenta ikoner är från lagspel."
+      "timelineTitle": "Comebacks över tid",
+      "tooltip": "{date}: vände {deficit} poängs underläge",
+      "teamTooltip": "{date}: vände {deficit} poängs underläge (i lag)",
+      "footnote": "Större cirkel betyder större underläge. Ihåliga cirklar är från lagspel."
     },
     "wind": {
       "title": "Vindposition",
