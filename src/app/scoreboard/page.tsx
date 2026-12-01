@@ -13,40 +13,62 @@ import type messages from "../../../messages/sv.json";
 
 type Scoreboard = typeof messages.scoreboard;
 
-/** Basic points for exposed and concealed sets, labelled by the keys in scoreboard.basic. */
-const BASIC_SCORES: { key: keyof Scoreboard["basic"]; exposed: string; concealed: string }[] = [
-  { key: "pungSimples", exposed: "2", concealed: "4" },
-  { key: "pungTerminals", exposed: "4", concealed: "8" },
-  { key: "pungWinds", exposed: "4", concealed: "8" },
-  { key: "pungDragons", exposed: "4", concealed: "8" },
-  { key: "kongSimples", exposed: "8", concealed: "16" },
-  { key: "kongTerminals", exposed: "16", concealed: "32" },
-  { key: "kongWinds", exposed: "16", concealed: "32" },
-  { key: "kongDragons", exposed: "16", concealed: "32" },
-  { key: "pairDragons", exposed: "2", concealed: "2" },
-  { key: "pairOwnWind", exposed: "2", concealed: "2" },
-  { key: "flowerSeason", exposed: "4", concealed: "-" },
+type Score = { type: "add" | "multiply"; value: number };
+
+/** Basic points per tile category, as [exposed, concealed] for pungs and kongs. */
+const BASIC_SCORES: { key: keyof Scoreboard["basic"]; pung: [number, number]; kong: [number, number] }[] = [
+  { key: "simples", pung: [2, 4], kong: [8, 16] },
+  { key: "terminals", pung: [4, 8], kong: [16, 32] },
+  { key: "winds", pung: [4, 8], kong: [16, 32] },
+  { key: "dragons", pung: [4, 8], kong: [16, 32] },
 ];
 
-const MULTIPLIERS: { key: keyof Scoreboard["multipliers"]; value: string }[] = [
-  { key: "ownWind", value: "X2" },
-  { key: "dragons", value: "X2" },
-  { key: "threeConcealed", value: "X2" },
-  { key: "fullStraight", value: "X2" },
+const OTHER_SCORES: { key: keyof Scoreboard["other"]; value: number }[] = [
+  { key: "pairDragons", value: 2 },
+  { key: "pairOwnWind", value: 2 },
+  { key: "flowerSeason", value: 4 },
 ];
 
-const WINNER_SCORES: { key: keyof Scoreboard["winner"]; value: string }[] = [
-  { key: "mahjong", value: "10" },
-  { key: "selfDrawn", value: "2" },
-  { key: "concealedDiscard", value: "2" },
-  { key: "concealedSelfDrawn", value: "X2" },
-  { key: "lastTile", value: "X2" },
-  { key: "kongReplacement", value: "X2" },
-  { key: "noPoints", value: "10" },
-  { key: "halfFlush", value: "X2" },
-  { key: "fullFlush", value: "X8" },
-  { key: "noChows", value: "X2" },
+const MULTIPLIERS: ({ key: keyof Scoreboard["multipliers"] } & Score)[] = [
+  { key: "ownWind", type: "multiply", value: 2 },
+  { key: "dragons", type: "multiply", value: 2 },
+  { key: "threeConcealed", type: "multiply", value: 2 },
+  { key: "fullStraight", type: "multiply", value: 2 },
 ];
+
+const WINNER_SCORES: ({ key: keyof Scoreboard["winner"] } & Score)[] = [
+  { key: "mahjong", type: "add", value: 10 },
+  { key: "selfDrawn", type: "add", value: 2 },
+  { key: "concealedDiscard", type: "add", value: 2 },
+  { key: "noPoints", type: "add", value: 10 },
+  { key: "concealedSelfDrawn", type: "multiply", value: 2 },
+  { key: "lastTile", type: "multiply", value: 2 },
+  { key: "kongReplacement", type: "multiply", value: 2 },
+  { key: "halfFlush", type: "multiply", value: 2 },
+  { key: "fullFlush", type: "multiply", value: 8 },
+  { key: "noChows", type: "multiply", value: 2 },
+];
+
+/** A score badge: green "+n" for points that are added, purple "×n" for multipliers. */
+function ScoreChip({ type, value }: Score) {
+  return (
+      <Box component="span" className={`score-board-chip score-board-chip-${type}`}>
+        {type === "add" ? `+${value}` : `×${value}`}
+      </Box>
+  );
+}
+
+function ScoreRow({ label, note, score }: { label: string; note?: string; score: Score }) {
+  return (
+      <Box className="score-board-row">
+        <Typography component="span">
+          {label}
+          {note && <span className="score-board-note">{note}</span>}
+        </Typography>
+        <ScoreChip {...score} />
+      </Box>
+  );
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -68,24 +90,45 @@ export default async function ScoreboardPage() {
         </h2>
         <Paper>
           <Box className="score-board-section">
-          <Table size="medium">
+          <Table size="medium" className="score-board-matrix">
             <TableHead>
               <TableRow>
                 <TableCell></TableCell>
+                <TableCell colSpan={2}>{t("pung")}</TableCell>
+                <TableCell colSpan={2}>{t("kong")}</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell></TableCell>
+                <TableCell>{t("exposed")}</TableCell>
+                <TableCell>{t("concealed")}</TableCell>
                 <TableCell>{t("exposed")}</TableCell>
                 <TableCell>{t("concealed")}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {BASIC_SCORES.map(({ key, exposed, concealed }) => (
+              {BASIC_SCORES.map(({ key, pung, kong }) => (
                 <TableRow key={key}>
                   <TableCell>{t(`basic.${key}`)}</TableCell>
-                  <TableCell>{exposed}</TableCell>
-                  <TableCell>{concealed}</TableCell>
+                  <TableCell>{pung[0]}</TableCell>
+                  <TableCell className="score-board-concealed">{pung[1]}</TableCell>
+                  <TableCell>{kong[0]}</TableCell>
+                  <TableCell className="score-board-concealed">{kong[1]}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
+          </Box>
+        </Paper>
+        <Paper>
+          <Box className="score-board-section">
+            {OTHER_SCORES.map(({ key, value }) => (
+              <ScoreRow
+                  key={key}
+                  label={t(`other.${key}`)}
+                  note={key === "flowerSeason" ? t("flowerSeasonNote") : undefined}
+                  score={{ type: "add", value }}
+              />
+            ))}
           </Box>
         </Paper>
 
@@ -94,11 +137,8 @@ export default async function ScoreboardPage() {
         </h2>
         <Paper>
           <Box className="score-board-section">
-            {MULTIPLIERS.map(({ key, value }) => (
-              <Box className="score-board-row" key={key}>
-                <Typography>{t(`multipliers.${key}`)}</Typography>
-                <Typography>{value}</Typography>
-              </Box>
+            {MULTIPLIERS.map(({ key, ...score }) => (
+              <ScoreRow key={key} label={t(`multipliers.${key}`)} score={score} />
             ))}
           </Box>
         </Paper>
@@ -106,16 +146,15 @@ export default async function ScoreboardPage() {
         <h2 className="score-board-header">
           {t("winnerTitle")}
         </h2>
-        <Paper>
-          <Box className="score-board-section">
-            {WINNER_SCORES.map(({ key, value }) => (
-              <Box className="score-board-row" key={key}>
-                <Typography>{t(`winner.${key}`)}</Typography>
-                <Typography>{value}</Typography>
+        {(["add", "multiply"] as const).map((type) => (
+            <Paper key={type}>
+              <Box className="score-board-section">
+                {WINNER_SCORES.filter((score) => score.type === type).map(({ key, ...score }) => (
+                  <ScoreRow key={key} label={t(`winner.${key}`)} score={score} />
+                ))}
               </Box>
-            ))}
-          </Box>
-        </Paper>
+            </Paper>
+        ))}
       </Box>
   );
 }
