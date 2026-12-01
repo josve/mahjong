@@ -106,7 +106,8 @@ export class PlayerData {
             this.sumWinningHands += hand.HAND;
         }
         this.bestHand = Math.max(this.bestHand, hand.HAND);
-        if (hand.WIND in this.windHands) {
+        // Round 0 only records the starting seats, it is not a played round in that wind.
+        if (hand.ROUND > 0 && hand.WIND in this.windHands) {
             this.windHands[hand.WIND]++;
             if (hand.IS_WINNER) {
                 this.windWins[hand.WIND]++;

@@ -167,9 +167,10 @@
     },
     "wind": {
       "title": "Vindposition",
-      "description": "visar hur ofta en spelare vinner mahjong beroende på vilken vindposition (Öst, Nord, Väst, Syd) de sitter på. Procenten anger andelen rundor i den positionen som resulterade i mahjong-vinst.",
+      "description": "visar hur ofta en spelare vinner mahjong beroende på vilken vindposition (Öst, Syd, Väst, Nord) de sitter på. Procenten anger andelen omgångar i den positionen som resulterade i mahjong-vinst.",
       "noData": "Ingen data tillgänglig.",
-      "footnote": "Visar andel mahjong-vinster per vindposition. Grön markering = bästa vindposition."
+      "footnote": "Grönt betyder att spelaren vinner oftare i den vinden än sitt eget snitt, rött mer sällan. Ju starkare färg, desto större skillnad. Fetstil är spelarens bästa vind.",
+      "tooltip": "{wins} vinster på {rounds} omgångar"
     },
     "boxPlot": {
       "score": "Poäng",
