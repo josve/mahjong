@@ -135,6 +135,10 @@
     "highRollerTooltip": "Spel #{game}: {hand}",
     "highRollerTeamNote": "Streckade cirklar är från när man spelat i lag.",
     "longestStreak": "längsta {streak}",
+    "badgeValues": {
+      "count": "Antal",
+      "perGame": "Per match"
+    },
     "comeback": {
       "title": "Comeback",
       "description": "registreras när en spelare vinner ett spel trots att ha legat på sista plats under spelets gång. Ju större poängunderlaget var, desto mer imponerande comeback.",
