@@ -89,11 +89,14 @@ export class PlayerData {
             this.wins++;
         }
         this.sumHands += hand.HAND;
-        this.allHands.push(hand.HAND);
-        this.allScores.push(hand.HAND_SCORE);
-        if (!isPartOfTeam) {
-            this.allHandsNoTeams.push(hand.HAND);
-            this.allScoresNoTeams.push(hand.HAND_SCORE);
+        // Round 0 only records the starting seats, so it is not part of the hand distributions.
+        if (hand.ROUND > 0) {
+            this.allHands.push(hand.HAND);
+            this.allScores.push(hand.HAND_SCORE);
+            if (!isPartOfTeam) {
+                this.allHandsNoTeams.push(hand.HAND);
+                this.allScoresNoTeams.push(hand.HAND_SCORE);
+            }
         }
         this.numHands++;
         if (hand.ROUND > 0) {

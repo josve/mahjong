@@ -171,12 +171,19 @@
       "footnote": "Visar andel mahjong-vinster per vindposition. Grön markering = bästa vindposition."
     },
     "boxPlot": {
-      "data": "Data",
       "score": "Poäng",
-      "allHands": "Händer (med lag)",
-      "allHandsNoTeams": "Händer (utan lag)",
-      "allScores": "Poäng (med lag)",
-      "allScoresNoTeams": "Poäng (utan lag)"
+      "hands": "Händer",
+      "scores": "Poäng",
+      "hand": "Hand",
+      "includeTeamGames": "Räkna med lagspel",
+      "count": "Antal",
+      "min": "Lägsta",
+      "q1": "Nedre kvartil",
+      "median": "Median",
+      "q3": "Övre kvartil",
+      "max": "Högsta",
+      "mean": "Medel",
+      "note": "Lådan visar de mittersta 50 % av värdena, strecket i lådan är medianen och romben medelvärdet. Prickar är ovanligt höga eller låga värden."
     }
   },
   "newMatch": {
