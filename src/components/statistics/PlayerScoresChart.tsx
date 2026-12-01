@@ -1,15 +1,15 @@
-import React from "react";
+import React, {useState} from "react";
 import ReactEcharts from "echarts-for-react";
-import {useMediaQuery, useTheme} from "@mui/material";
+import {Box, FormControl, InputLabel, MenuItem, Select, Typography, useMediaQuery, useTheme} from "@mui/material";
 import {MahjongStats} from "@/lib/statistics";
+import {computeScoreMetric, SCORE_METRIC_INFO, SCORE_METRICS, ScoreMetric} from "@/lib/scoreMetrics";
+import {useTranslations} from "next-intl";
 
 interface PlayerScoresChartProps {
   stats: MahjongStats;
   includeTeams: boolean;
 }
 
-const numberFormat = new Intl.NumberFormat("sv-SE");
-const formatScore = (value: number) => numberFormat.format(value);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const monthFormat = new Intl.DateTimeFormat("sv-SE", {month: "short", year: "2-digit"});
@@ -46,24 +46,45 @@ const PlayerScoresChart: React.FC<PlayerScoresChartProps> = ({
                                                                stats,
                                                                includeTeams
                                                              }) => {
+  const t = useTranslations("statistics.scoreMetrics");
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const [metric, setMetric] = useState<ScoreMetric>("total");
+  const {lowerIsBetter, format: formatScore, referenceLine, step} = SCORE_METRIC_INFO[metric];
 
   const statsToUse = stats.getDataToShow(includeTeams);
-  const lastScore = (scores: number[]) => scores.length > 0 ? scores[scores.length - 1] : 0;
+  const values = computeScoreMetric(stats, statsToUse, metric);
+  const lastValue = (index: number) => {
+    const series = values[index];
+    for (let i = series.length - 1; i >= 0; i--) {
+      if (series[i] !== null) {
+        return series[i] as number;
+      }
+    }
+    return null;
+  };
 
-  // The legend doubles as the current standings: sorted by score, with rank and score.
-  const ranked = [...statsToUse].sort((a, b) => lastScore(b.scores) - lastScore(a.scores));
+  // The legend doubles as the current standings: sorted by the latest value, with rank and value.
+  const ranked = statsToUse
+      .map((data, index) => ({data, value: lastValue(index)}))
+      .sort((a, b) => {
+        if (a.value === null || b.value === null) {
+          return a.value === null ? 1 : -1;
+        }
+        return lowerIsBetter ? a.value - b.value : b.value - a.value;
+      });
   const legendText: { [name: string]: string } = {};
-  ranked.forEach((data, index) => {
-    legendText[data.name] = `${index + 1}. ${data.name}{score|${formatScore(lastScore(data.scores))}}`;
+  ranked.forEach(({data, value}, index) => {
+    legendText[data.name] = value === null ?
+        data.name :
+        `${index + 1}. ${data.name}{score|${formatScore(value)}}`;
   });
 
   const scoreOptions = {
     animationDuration: 5000,
     tooltip: {
       trigger: "axis",
-      order: "valueDesc",
+      order: lowerIsBetter ? "valueAsc" : "valueDesc",
       valueFormatter: (value: number) => formatScore(value),
       axisPointer: {type: "line", lineStyle: {color: "#999", type: "dashed"}},
     },
@@ -79,7 +100,7 @@ const PlayerScoresChart: React.FC<PlayerScoresChartProps> = ({
         fontSize: 13,
         rich: {score: {color: "#888", fontSize: 12, padding: [0, 0, 0, 4]}},
       },
-      data: ranked.map(data => data.name),
+      data: ranked.map(({data}) => data.name),
       formatter: (name: string) => legendText[name] ?? name,
     },
     grid: {
@@ -100,6 +121,9 @@ const PlayerScoresChart: React.FC<PlayerScoresChartProps> = ({
     },
     yAxis: {
       type: "value",
+      inverse: lowerIsBetter,
+      scale: metric !== "total" && metric !== "form",
+      minInterval: metric === "standing" ? 1 : undefined,
       axisLabel: {color: "#777", formatter: formatScore},
       splitLine: {lineStyle: {color: "#eee"}},
     },
@@ -118,9 +142,11 @@ const PlayerScoresChart: React.FC<PlayerScoresChartProps> = ({
     series: statsToUse.map((data, index) => ({
       name: data.name,
       type: "line",
-      data: data.scores,
+      data: values[index],
+      connectNulls: true,
       color: data.color,
-      smooth: 0.3,
+      smooth: step ? false : 0.3,
+      step: step ? "end" : false,
       symbol: "circle",
       symbolSize: 4,
       lineStyle: {width: 2.5},
@@ -135,23 +161,44 @@ const PlayerScoresChart: React.FC<PlayerScoresChartProps> = ({
         formatter: (params: { value: number }) => `${data.name}  ${formatScore(params.value)}`,
       },
       labelLayout: {moveOverlap: "shiftY"},
-      ...(index === 0 ? {
+      ...(index === 0 && referenceLine !== undefined ? {
         markLine: {
           silent: true,
           symbol: "none",
           label: {show: false},
           lineStyle: {color: "#bbb", type: "solid", width: 1},
-          data: [{yAxis: 0}],
+          data: [{yAxis: referenceLine}],
         },
       } : {}),
     })),
   };
 
-  return (<ReactEcharts
-      option={scoreOptions}
-      notMerge={true}
-      style={{height: isMobile ? "560px" : "640px", paddingBottom: "20px"}}
-  />);
+  return (
+      <Box>
+        <Box sx={{display: "flex", flexWrap: "wrap", alignItems: "center", gap: 2, mb: 1}}>
+          <FormControl size="small" sx={{minWidth: 240}}>
+            <InputLabel id="score-metric-label">{t("label")}</InputLabel>
+            <Select
+                labelId="score-metric-label"
+                label={t("label")}
+                value={metric}
+                onChange={(event) => setMetric(event.target.value as ScoreMetric)}>
+              {SCORE_METRICS.map(item => (
+                  <MenuItem key={item} value={item}>{t(item)}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <Typography variant="body2" color="text.secondary" sx={{flex: "1 1 280px"}}>
+            {t(`descriptions.${metric}`)}
+          </Typography>
+        </Box>
+        <ReactEcharts
+            option={scoreOptions}
+            notMerge={true}
+            style={{height: isMobile ? "560px" : "640px", paddingBottom: "20px"}}
+        />
+      </Box>
+  );
 };
 
 export default PlayerScoresChart;

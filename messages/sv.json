@@ -165,6 +165,29 @@
       "teamTooltip": "{date}: vände {deficit} poängs underläge (i lag)",
       "footnote": "Större cirkel betyder större underläge. Ihåliga cirklar är från lagspel."
     },
+    "scoreMetrics": {
+      "label": "Visa",
+      "total": "Totalpoäng",
+      "averageScore": "Poäng per match",
+      "form": "Form (senaste 10 matcherna)",
+      "standing": "Placering i ställningen",
+      "rating": "Rating (Elo)",
+      "winRate": "Vinstprocent (omgångar)",
+      "gameWinRate": "Vunna matcher",
+      "averagePlacement": "Snittplacering i matchen",
+      "stdDev": "Standardavvikelse",
+      "descriptions": {
+        "total": "Summan av alla poäng sedan periodens start.",
+        "averageScore": "Totalpoängen delad med antalet spelade matcher. Rättvist mellan spelare som spelat olika mycket.",
+        "form": "Summan av poängen i de senaste 10 matcherna som spelaren var med i. Visar vem som är i form just nu.",
+        "standing": "Platsen i totalställningen efter varje match.",
+        "rating": "Elo-rating där alla börjar på 1 500. Att slå en högt rankad spelare ger mer än att slå en lågt rankad.",
+        "winRate": "Andelen spelade omgångar där spelaren tog mahjong.",
+        "gameWinRate": "Andelen matcher som spelaren vann (flest poäng i matchen).",
+        "averagePlacement": "Genomsnittlig placering i matcherna, där 1 är bäst och 4 sämst.",
+        "stdDev": "Hur mycket poängen svänger från match till match (standardavvikelsen av matchpoängen). Högt värde = vilda svängningar, lågt = jämn och förutsägbar."
+      }
+    },
     "wind": {
       "title": "Vindposition",
       "description": "visar hur ofta en spelare vinner mahjong beroende på vilken vindposition (Öst, Syd, Väst, Nord) de sitter på. Procenten anger andelen omgångar i den positionen som resulterade i mahjong-vinst.",
