@@ -40,6 +40,10 @@ export class PlayerData {
     public numHands: number = 0;
     /** Played rounds, not counting the round 0 rows that only record the starting seats. */
     public numRounds: number = 0;
+    /** Sum of the hands the player won mahjong with. */
+    public sumWinningHands: number = 0;
+    public bestHand: number = 0;
+    public averageWinningHand: number = 0;
     public stdDev: number = 0;
     public allHands: number[] = [];
     public allHandsNoTeams: number[] = [];
@@ -95,6 +99,10 @@ export class PlayerData {
         if (hand.ROUND > 0) {
             this.numRounds++;
         }
+        if (hand.IS_WINNER) {
+            this.sumWinningHands += hand.HAND;
+        }
+        this.bestHand = Math.max(this.bestHand, hand.HAND);
         if (hand.WIND in this.windHands) {
             this.windHands[hand.WIND]++;
             if (hand.IS_WINNER) {
@@ -129,7 +137,9 @@ export class PlayerData {
     }
 
     public finish() {
-        this.averageHand = this.numHands > 0 ? this.sumHands / this.numHands : 0;
+        // Round 0 only records the starting seats (always a hand of 0), so it is not a played round.
+        this.averageHand = this.numRounds > 0 ? this.sumHands / this.numRounds : 0;
+        this.averageWinningHand = this.wins > 0 ? this.sumWinningHands / this.wins : 0;
 
         const playerScores = this.scores;
         const mean = playerScores.reduce((acc, score) => acc + score, 0) / playerScores.length;
