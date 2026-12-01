@@ -1,7 +1,7 @@
 import React from "react";
-import {MahjongStats} from "@/lib/statistics";
-import TrendingUpIcon from '@mui/icons-material/TrendingUp';
-import Tooltip from "@mui/material/Tooltip";
+import ReactEcharts from "echarts-for-react";
+import {Box, Typography} from "@mui/material";
+import {ComebackInfo, MahjongStats, PlayerData} from "@/lib/statistics";
 import {useTranslations} from "next-intl";
 
 interface ComebackChartProps {
@@ -9,94 +9,151 @@ interface ComebackChartProps {
     readonly includeTeams: boolean;
 }
 
-const ComebackChart: React.FC<ComebackChartProps> = ({ stats, includeTeams }) => {
+const TOP_COUNT = 5;
+const MIN_SIZE = 7;
+const MAX_SIZE = 26;
+
+const countFormat = new Intl.NumberFormat("sv-SE");
+const monthFormat = new Intl.DateTimeFormat("sv-SE", {month: "short"});
+
+/** Swedish time axis labels: the year at year boundaries, otherwise the month or the day. */
+const formatTimeLabel = (value: number) => {
+    const date = new Date(value);
+    if (date.getMonth() === 0 && date.getDate() === 1) {
+        return String(date.getFullYear());
+    }
+    if (date.getDate() === 1) {
+        return monthFormat.format(date);
+    }
+    return `${date.getDate()}/${date.getMonth() + 1}`;
+};
+
+/** Some space before the first and after the last date, so the circles are not cut off. */
+const padTimeRange = (range: { min: number, max: number }, side: "min" | "max") => {
+    const padding = Math.max((range.max - range.min) * 0.02, 24 * 60 * 60 * 1000);
+    return side === "min" ? range.min - padding : range.max + padding;
+};
+
+const ComebackChart: React.FC<ComebackChartProps> = ({stats, includeTeams}) => {
     const t = useTranslations("statistics.comeback");
-    const playerStats = stats.getDataToShow(includeTeams);
 
-    const sorted = [...playerStats]
-        .filter(d => d.comebackGames.length > 0)
-        .sort((a, b) => b.comebackGames.length - a.comebackGames.length);
+    // With teams shown, a player's team comebacks are shown on the team's own row instead.
+    const visibleComebacks = (data: PlayerData): ComebackInfo[] =>
+        data.comebackGames.filter(comeback => !includeTeams || !comeback.isTeam || !data.isPlayer());
 
-    const biggestComeback = [...playerStats]
-        .flatMap(d => d.comebackGames.map(c => ({ ...c, playerName: d.name })))
-        .sort((a, b) => b.deficit - a.deficit)[0];
+    // Most comebacks on top: the y axis of the chart is drawn from the bottom.
+    const players = stats.getDataToShow(includeTeams)
+        .map(data => ({data, comebacks: visibleComebacks(data)}))
+        .filter(({comebacks}) => comebacks.length > 0)
+        .sort((a, b) => a.comebacks.length - b.comebacks.length);
+
+    const dateOf = (comeback: ComebackInfo) => stats.labels[comeback.gameIndex];
+
+    const biggest = players
+        .flatMap(({data, comebacks}) => comebacks.map(comeback => ({data, comeback})))
+        .sort((a, b) => b.comeback.deficit - a.comeback.deficit)
+        .slice(0, TOP_COUNT);
+
+    // Circle area follows the deficit.
+    const maxDeficit = Math.max(1, ...players.flatMap(({comebacks}) => comebacks.map(c => c.deficit)));
+    const circleSize = (deficit: number) => MIN_SIZE + Math.sqrt(deficit / maxDeficit) * (MAX_SIZE - MIN_SIZE);
+
+    const options = {
+        title: {text: t("timelineTitle"), left: "center", textStyle: {fontSize: 16}},
+        tooltip: {
+            trigger: "item",
+            formatter: (params: { data: { name: string, date: string, deficit: number, isTeam: boolean } }) => {
+                const {name, date, deficit, isTeam} = params.data;
+                const text = t(isTeam ? "teamTooltip" : "tooltip", {date, deficit: countFormat.format(deficit)});
+                return `<b>${name}</b><br/>${text}`;
+            },
+        },
+        grid: {left: 8, right: 24, top: 56, bottom: 8, containLabel: true},
+        xAxis: {
+            type: "time",
+            min: (range: { min: number, max: number }) => padTimeRange(range, "min"),
+            max: (range: { min: number, max: number }) => padTimeRange(range, "max"),
+            axisLabel: {color: "#777", hideOverlap: true, formatter: formatTimeLabel},
+            splitLine: {show: true, lineStyle: {color: "#eee"}},
+        },
+        yAxis: {
+            type: "category",
+            data: players.map(({data}) => data.name),
+            axisTick: {show: false},
+            axisLine: {show: false},
+            splitLine: {show: true, lineStyle: {color: "#f2f2f2"}},
+            axisLabel: {
+                fontSize: 13,
+                // Name in the player's colour, followed by the number of comebacks.
+                formatter: (name: string, index: number) =>
+                    `{p${index}|${name}} {count|${countFormat.format(players[index].comebacks.length)}}`,
+                rich: {
+                    ...Object.fromEntries(players.map(({data}, index) =>
+                        [`p${index}`, {color: data.color, fontSize: 13, fontWeight: "bold"}])),
+                    count: {color: "#888", fontSize: 12},
+                },
+            },
+        },
+        series: players.map(({data, comebacks}, index) => ({
+            name: data.name,
+            type: "scatter",
+            data: comebacks.map(comeback => ({
+                value: [dateOf(comeback), index],
+                name: data.name,
+                date: dateOf(comeback),
+                deficit: comeback.deficit,
+                isTeam: comeback.isTeam,
+                symbolSize: circleSize(comeback.deficit),
+                // Comebacks made in a team are drawn as rings.
+                itemStyle: comeback.isTeam ?
+                    {color: "#fff", borderColor: data.color, borderWidth: 2} :
+                    {color: data.color, opacity: 0.75},
+            })),
+            emphasis: {scale: 1.4, itemStyle: {opacity: 1}},
+        })),
+    };
 
     return (
-        <div style={{ paddingTop: "20px" }}>
-            <div style={{
-                marginBottom: "20px",
-                padding: "12px 16px",
-                backgroundColor: "#f5f5f5",
-                borderRadius: "8px",
-                color: "#555",
-                lineHeight: 1.5,
-            }}>
+        <Box sx={{pt: 1}}>
+            <Box sx={{mb: 2, px: 2, py: 1.5, bgcolor: "#f5f5f5", borderRadius: 2, color: "#555", lineHeight: 1.5}}>
                 <strong>{t("title")}</strong> — {t("description")}
-            </div>
+            </Box>
 
-            {biggestComeback && (
-                <div style={{
-                    marginBottom: "30px",
-                    padding: "16px",
-                    backgroundColor: "#e3f2fd",
-                    borderRadius: "8px",
-                    border: "1px solid #90caf9",
-                }}>
-                    <h3 style={{ margin: "0 0 8px 0" }}>
-                        {t("biggest")}
-                    </h3>
-                    <div style={{ fontSize: "1.2em" }}>
-                        <strong>{biggestComeback.playerName}</strong> — {t("biggestDescription", {
-                            deficit: biggestComeback.deficit,
-                            game: biggestComeback.gameIndex + 1,
-                        })}
-                    </div>
-                </div>
+            {players.length === 0 && (
+                <Typography sx={{fontStyle: "italic"}}>{t("none")}</Typography>
             )}
 
-            {sorted.length === 0 && (
-                <p style={{ fontStyle: "italic" }}>{t("none")}</p>
+            {biggest.length > 0 && (
+                <Box sx={{mb: 3, p: 2, bgcolor: "#e3f2fd", borderRadius: 2, border: "1px solid #90caf9"}}>
+                    <Typography variant="subtitle1" sx={{fontWeight: "bold", mb: 1}}>{t("biggest")}</Typography>
+                    <Box component="ol" sx={{m: 0, pl: 3}}>
+                        {biggest.map(({data, comeback}, index) => (
+                            <Box component="li" key={comeback.comebackIndex}
+                                 sx={{fontSize: index === 0 ? "1.15em" : "1em", py: 0.25}}>
+                                <Box component="strong" sx={{color: data.color}}>{data.name}</Box>
+                                {" — "}{t("biggestDescription", {deficit: countFormat.format(comeback.deficit)})}
+                                <Box component="span" sx={{color: "text.secondary", ml: 1, fontSize: "0.9em"}}>
+                                    {dateOf(comeback)}
+                                </Box>
+                            </Box>
+                        ))}
+                    </Box>
+                </Box>
             )}
 
-            {sorted.map((data) => (
-                <div key={data.id} style={{ marginBottom: "20px" }}>
-                    <h3 style={{ marginBottom: "4px" }}>{data.name}</h3>
-                    <div style={{ marginBottom: "8px", color: "#666" }}>
-                        {t("total", {count: data.comebackGames.length})}
-                    </div>
-                    <div style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: "8px",
-                        alignItems: "center",
-                    }}>
-                        {data.comebackGames.map((c) => {
-                            if (includeTeams && c.isTeam && data.isPlayer()) return null;
-                            const size = Math.min(20 + c.deficit / 10, 48);
-                            return (
-                                <Tooltip
-                                    key={c.comebackIndex}
-                                    title={t("tooltip", {game: c.gameIndex + 1, deficit: c.deficit})}
-                                >
-                                    <TrendingUpIcon
-                                        style={{
-                                            fontSize: size,
-                                            color: "#1976d2",
-                                            opacity: c.isTeam ? 0.5 : 1,
-                                        }}
-                                    />
-                                </Tooltip>
-                            );
-                        })}
-                    </div>
-                </div>
-            ))}
-            {sorted.length > 0 && (
-                <div style={{ fontStyle: "italic", paddingTop: "20px", color: "#666" }}>
-                    {t("footnote")}
-                </div>
+            {players.length > 0 && (
+                <>
+                    <ReactEcharts
+                        option={options}
+                        notMerge={true}
+                        style={{height: `${Math.max(200, players.length * 52 + 72)}px`}}
+                    />
+                    <Typography variant="body2" sx={{fontStyle: "italic", color: "text.secondary", pt: 1}}>
+                        {t("footnote")}
+                    </Typography>
+                </>
             )}
-        </div>
+        </Box>
     );
 };
 
