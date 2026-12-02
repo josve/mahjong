@@ -1,4 +1,4 @@
-import React from "react";
+import React, {createContext, useContext} from "react";
 import {Box, Typography} from "@mui/material";
 import {GameWithHands, IdToColorMap, IdToName} from "@/types/db";
 import {useTranslations} from "next-intl";
@@ -15,6 +15,9 @@ const FALLBACK_COLORS = ["#e54646", "#3478c8", "#3caa5a", "#e6a028"];
 
 /** "flat" is the plain line chart; the others are animated 3D versions of it. */
 export type SparklineVariant = "flat" | "ribbons" | "towers" | "orbit";
+
+/** Chooses the sparkline variant for every match card below it, unless a card sets its own. */
+export const SparklineVariantContext = createContext<SparklineVariant>("flat");
 
 const CHARTS_3D = {ribbons: RibbonChart, towers: TowerChart, orbit: OrbitChart};
 
@@ -60,7 +63,9 @@ interface Props {
 }
 
 /** Small line chart of each team's score after every round, with the final standings next to it. */
-export default function MatchSparkline({match, idToName, colors, variant = "flat"}: Props) {
+export default function MatchSparkline({match, idToName, colors, variant: variantProp}: Props) {
+    const contextVariant = useContext(SparklineVariantContext);
+    const variant = variantProp ?? contextVariant;
     const t = useTranslations("matches");
     const teams = getTeamLines(match, idToName, colors);
     const steps = teams[0].history.length - 1;

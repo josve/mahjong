@@ -5,6 +5,7 @@ import {getNextUpcomingGame} from "@/lib/db/upcomingGame";
 import fetchMatches from "@/lib/fetchMatches";
 import {matchesDesc, session} from "@/stories/fixtures";
 import {loggedIn} from "@/stories/mocks";
+import {SparklineVariant, SparklineVariantContext} from "@/components/matches/MatchSparkline";
 
 const meta = {
     title: "Pages/Matcher",
@@ -34,3 +35,13 @@ export const SingleMatch: Story = {
         mocked(fetchMatches).mockResolvedValue(matchesDesc.slice(0, 1));
     },
 };
+
+const with3D = (variant: SparklineVariant): Story => ({
+    decorators: [(Story) => <SparklineVariantContext.Provider value={variant}><Story/></SparklineVariantContext.Provider>],
+});
+
+export const Ribbons3D: Story = {...with3D("ribbons"), name: "3D: Ribbons"};
+
+export const Towers3D: Story = {...with3D("towers"), name: "3D: Towers"};
+
+export const Orbit3D: Story = {...with3D("orbit"), name: "3D: Orbit"};
