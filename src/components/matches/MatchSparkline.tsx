@@ -2,6 +2,10 @@ import React from "react";
 import {Box, Typography} from "@mui/material";
 import {GameWithHands, IdToColorMap, IdToName} from "@/types/db";
 import {useTranslations} from "next-intl";
+import {TeamLine} from "@/components/matches/sparkline3d/world";
+import RibbonChart from "@/components/matches/sparkline3d/RibbonChart";
+import TowerChart from "@/components/matches/sparkline3d/TowerChart";
+import OrbitChart from "@/components/matches/sparkline3d/OrbitChart";
 
 const STARTING_SCORE = 500;
 const WIDTH = 240;
@@ -9,14 +13,10 @@ const HEIGHT = 90;
 /** Used for teams without a color, for example when the colors could not be fetched. */
 const FALLBACK_COLORS = ["#e54646", "#3478c8", "#3caa5a", "#e6a028"];
 
-interface TeamLine {
-    readonly teamId: string;
-    readonly name: string;
-    readonly color: string;
-    /** Score after every played round, starting with the starting score. */
-    readonly history: number[];
-    readonly score: number;
-}
+/** "flat" is the plain line chart; the others are animated 3D versions of it. */
+export type SparklineVariant = "flat" | "ribbons" | "towers" | "orbit";
+
+const CHARTS_3D = {ribbons: RibbonChart, towers: TowerChart, orbit: OrbitChart};
 
 function teamColor(colors: IdToColorMap | undefined, teamId: string, index: number): string {
     const color = colors?.[teamId];
@@ -56,10 +56,11 @@ interface Props {
     readonly match: GameWithHands;
     readonly idToName: IdToName;
     readonly colors?: IdToColorMap;
+    readonly variant?: SparklineVariant;
 }
 
 /** Small line chart of each team's score after every round, with the final standings next to it. */
-export default function MatchSparkline({match, idToName, colors}: Props) {
+export default function MatchSparkline({match, idToName, colors, variant = "flat"}: Props) {
     const t = useTranslations("matches");
     const teams = getTeamLines(match, idToName, colors);
     const steps = teams[0].history.length - 1;
@@ -71,7 +72,10 @@ export default function MatchSparkline({match, idToName, colors}: Props) {
 
     return (
         <Box sx={{display: "flex", gap: 2, alignItems: "center"}}>
-            {steps > 0 && (
+            {steps > 0 && variant !== "flat" && React.createElement(CHARTS_3D[variant], {
+                teams, startingScore: STARTING_SCORE, label: t("sparklineLabel"),
+            })}
+            {steps > 0 && variant === "flat" && (
                 <Box component="svg" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none"
                      sx={{flex: 1, height: HEIGHT, minWidth: 0}} role="img" aria-label={t("sparklineLabel")}>
                     <line x1={0} x2={WIDTH} y1={y(STARTING_SCORE)} y2={y(STARTING_SCORE)} stroke="#ddd" strokeDasharray="3 3"

@@ -28,3 +28,18 @@ export const Active: Story = {
 export const WithLimitHand: Story = {
     args: {index: 11, match: limitHandMatch},
 };
+
+export const Ribbons3D: Story = {
+    name: "3D: Ribbons",
+    args: {sparklineVariant: "ribbons"},
+};
+
+export const Towers3D: Story = {
+    name: "3D: Towers",
+    args: {sparklineVariant: "towers"},
+};
+
+export const Orbit3D: Story = {
+    name: "3D: Orbit",
+    args: {sparklineVariant: "orbit"},
+};

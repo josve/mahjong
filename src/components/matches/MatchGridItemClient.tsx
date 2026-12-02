@@ -16,7 +16,7 @@ import {
 import { GameWithHands, IdToColorMap, IdToName } from "@/types/db";
 import React from "react";
 import MatchBadges from "@/components/matches/MatchBadges";
-import MatchSparkline from "@/components/matches/MatchSparkline";
+import MatchSparkline, {SparklineVariant} from "@/components/matches/MatchSparkline";
 import { MatchRecords } from "@/lib/matchRecords";
 import { useTranslations } from "next-intl";
 
@@ -26,6 +26,7 @@ interface Props {
     readonly idToName: IdToName;
     readonly records: MatchRecords;
     readonly colors?: IdToColorMap;
+    readonly sparklineVariant?: SparklineVariant;
 }
 
 const StyledCard = styled(Card)(({ theme }) => ({
@@ -36,7 +37,7 @@ const StyledCard = styled(Card)(({ theme }) => ({
     flexDirection: 'column',
 }));
 
-export default function MatchGridItemClient({ index, match, idToName, records, colors }: Props) {
+export default function MatchGridItemClient({ index, match, idToName, records, colors, sparklineVariant }: Props) {
     const t = useTranslations("common");
 
     const hands = match.hands;
@@ -93,7 +94,7 @@ export default function MatchGridItemClient({ index, match, idToName, records, c
                             </Typography>
                         </Box>
 
-                        <MatchSparkline match={match} idToName={idToName} colors={colors} />
+                        <MatchSparkline match={match} idToName={idToName} colors={colors} variant={sparklineVariant} />
                         {match.COMMENT && (
                             <Typography
                                 variant="body2"
