@@ -69,6 +69,21 @@ To update the DB with the latest schema changes run
 node node_modules/db-migrate/bin/db-migrate up
 ```
 
+# Database connection
+
+The app connects with `DB_HOST`, `DB_PORT` (default 3306), `DB_USER`, `DB_PASSWORD` and `DB_NAME`. If the database can't be reached the error is logged to the console and API calls respond with 500.
+
+MySQL 8 users with `caching_sha2_password` need the server's RSA public key when the password isn't cached on the server (for example after a MySQL restart). Fetching that key over an unencrypted connection is only allowed automatically when `DB_HOST` is `localhost`, `127.0.0.1` or `::1`. For a remote database use one of:
+
+```
+DB_SSL=true                                  # Connect over TLS
+DB_SOCKET_PATH=/var/run/mysqld/mysqld.sock   # Connect over a Unix socket
+DB_SERVER_PUBLIC_KEY_PATH=/path/public_key.pem  # Pin the server's key (from SHOW STATUS LIKE 'Caching_sha2_password_rsa_public_key')
+DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true           # Fetch the key unverified (only on a trusted network)
+```
+
+The migrations (`db-migrate`) don't detect localhost, so if they fail with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` run them with `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true`.
+
 # Testing loging
 
 First add a row to the Player matching the PLAYER_ID with the EMAIL that you want to use to login.

@@ -93,11 +93,26 @@ export default function MatchChartClient({
     }
   }, [handsToShow]);
 
+  const fetchChartData = async (): Promise<MatchChartResponse | null> => {
+    try {
+      const response = await fetch(`/api/matchChart?matchId=${matchId}`);
+      if (!response.ok) {
+        console.error(`Error fetching match chart data: HTTP ${response.status}`, await response.text());
+        return null;
+      }
+      return await response.json();
+    } catch (error) {
+      console.error("Error fetching match chart data:", error);
+      return null;
+    }
+  };
+
   const fetchData = async () => {
-    const response = await fetch(`/api/matchChart?matchId=${matchId}`);
-    const data: MatchChartResponse = await response.json();
-    setData(data);
-    setLastRoundCount(data.hands.length);
+    const data = await fetchChartData();
+    if (data) {
+      setData(data);
+      setLastRoundCount(data.hands.length);
+    }
   };
 
   useEffect(() => {
@@ -107,9 +122,8 @@ export default function MatchChartClient({
   useEffect(() => {
     if (autoReload) {
       const interval = setInterval(async () => {
-        const response = await fetch(`/api/matchChart?matchId=${matchId}`);
-        const newData: MatchChartResponse = await response.json();
-        if (newData.hands.length > lastRoundCount) {
+        const newData = await fetchChartData();
+        if (newData && newData.hands.length > lastRoundCount) {
           setData(newData);
           setLastRoundCount(newData.hands.length);
         }

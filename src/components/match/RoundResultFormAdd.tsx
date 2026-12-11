@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import {TextField, Button, Box, FormControl, InputLabel, Select, MenuItem} from "@mui/material";
+import {TextField, Button, Box, FormControl, InputLabel, Select, MenuItem, Alert} from "@mui/material";
 import {AddResultResponse} from "@/types/api";
 import {IdToName} from "@/types/db";
 import {useTranslations} from "next-intl";
@@ -19,6 +19,7 @@ export default function RoundResultFormAdd({
     eastTeam: "",
     winner: "-1",
   });
+  const [error, setError] = useState(false);
 
   const handleScoreChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, teamId: string) => {
     const {value} = e.target;
@@ -59,6 +60,7 @@ export default function RoundResultFormAdd({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setError(false);
     fetch("/api/addResult", {
       method: "POST",
       headers: {
@@ -66,7 +68,12 @@ export default function RoundResultFormAdd({
       },
       body: JSON.stringify({...formData, matchId}),
     })
-        .then((response) => response.json())
+        .then(async (response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+          }
+          return response.json();
+        })
         .then((data: AddResultResponse) => {
           setFormData({
             scores: {},
@@ -76,7 +83,8 @@ export default function RoundResultFormAdd({
           window.location.reload();
         })
         .catch((error) => {
-          console.error("Error:", error);
+          console.error("Error adding result:", error);
+          setError(true);
         });
   };
 
@@ -143,6 +151,7 @@ export default function RoundResultFormAdd({
             </Select>
           </FormControl>
         </Box>
+        {error && <Alert severity="error" sx={{mt: 2}}>{t("resultAddFailed")}</Alert>}
         <Button
             type="submit"
             variant="contained"

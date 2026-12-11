@@ -72,7 +72,8 @@
     "teamScore": "{team} poäng",
     "updateResult": "Ändra resultat",
     "resultUpdated": "Resultat är uppdaterat!",
-    "resultUpdateFailed": "Misslyckades med att uppdatera resultatet."
+    "resultUpdateFailed": "Misslyckades med att uppdatera resultatet.",
+    "resultAddFailed": "Misslyckades med att lägga till resultatet."
   },
   "matchBadges": {
     "limitHand": "Limit hand",
@@ -216,7 +217,9 @@
     "name": "Namn",
     "description": "Beskrivning",
     "team": "Lag {number}",
-    "create": "Skapa match"
+    "create": "Skapa match",
+    "teamsLoadFailed": "Kunde inte hämta lagen.",
+    "createFailed": "Kunde inte skapa matchen."
   },
   "profile": {
     "linkedEmails": "Kopplade e-postadresser",
