@@ -86,11 +86,15 @@ export default function ProfilePageClient({ session, teamDetails, playerColors, 
                 show_previous_round_score: showPreviousRoundScore,
             }),
         })
-            .then(() => {
+            .then(async (response) => {
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+                }
                 setSnackbarMessage(t("profileUpdated"));
                 setSnackbarSeverity("success");
                 setSnackbarOpen(true);
-            }).catch(() => {
+            }).catch((error) => {
+                console.error("Error updating profile:", error);
                 setSnackbarMessage(t("profileUpdateFailed"));
                 setSnackbarSeverity("error");
                 setSnackbarOpen(true);
@@ -120,11 +124,15 @@ export default function ProfilePageClient({ session, teamDetails, playerColors, 
                 teamName: newTeamName,
             }),
         })
-            .then(() => {
+            .then(async (response) => {
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+                }
                 setSnackbarMessage(t("teamUpdated", {team: newTeamName}));
                 setSnackbarSeverity("success");
                 setSnackbarOpen(true);
-            }).catch(() => {
+            }).catch((error) => {
+                console.error("Error updating team name:", error);
                 setSnackbarMessage(t("teamUpdateFailed", {team: newTeamName}));
                 setSnackbarSeverity("error");
                 setSnackbarOpen(true);

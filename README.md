@@ -82,6 +82,8 @@ DB_SERVER_PUBLIC_KEY_PATH=/path/public_key.pem  # Pin the server's key (from SHO
 DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true           # Fetch the key unverified (only on a trusted network)
 ```
 
+The migrations (`db-migrate`) don't detect localhost, so if they fail with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` run them with `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true`.
+
 # Testing loging
 
 First add a row to the Player matching the PLAYER_ID with the EMAIL that you want to use to login.

@@ -8,6 +8,7 @@ import {
   Box,
   Typography,
   Container,
+  Alert,
 } from "@mui/material";
 import { useRouter } from "next/navigation";
 import {MatchesResponse, SuggestedTeamsResponse, TeamsResponse} from "@/types/api";
@@ -17,6 +18,7 @@ import { useTranslations } from "next-intl";
 export default function NewMatchClient() {
   const t = useTranslations("newMatch");
   const [teams, setTeams] = useState<TeamsResponse[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const [selectedTeams, setSelectedTeams] = useState<(TeamsResponse | null)[]>([
     null,
     null,
@@ -30,6 +32,11 @@ export default function NewMatchClient() {
   useEffect(() => {
     const fetchTeams = async () => {
       const response = await fetch("/api/teams");
+      if (!response.ok) {
+        console.error(`Error fetching teams: HTTP ${response.status}`, await response.text());
+        setError(t("teamsLoadFailed"));
+        return;
+      }
       const data: TeamsResponse[] = await response.json();
       setTeams(data);
 
@@ -52,7 +59,10 @@ export default function NewMatchClient() {
         console.error("Error fetching suggested teams:", error);
       }
     };
-    fetchTeams();
+    fetchTeams().catch((error) => {
+      console.error("Error fetching teams:", error);
+      setError(t("teamsLoadFailed"));
+    });
   }, []);
 
   const handleTeamChange = (index: number, value: TeamsResponse | null) => {
@@ -65,6 +75,7 @@ export default function NewMatchClient() {
     event.preventDefault();
 
     const teamIds = selectedTeams.map((team) => team?.id).filter(Boolean);
+    setError(null);
 
     try {
       const response = await fetch("/api/matches", {
@@ -74,7 +85,7 @@ export default function NewMatchClient() {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to create match");
+        throw new Error(`HTTP ${response.status}: ${await response.text()}`);
       }
 
       const data: MatchesResponse = await response.json();
@@ -84,7 +95,7 @@ export default function NewMatchClient() {
       router.push(`/match/${data.gameId}`);
     } catch (error) {
       console.error("Error creating match:", error);
-      // Here you might want to show an error message to the user
+      setError(t("createFailed"));
     }
   };
 
@@ -174,6 +185,7 @@ export default function NewMatchClient() {
               )}
             />
           ))}
+          {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
           <Button className="button"
             type="submit"
             fullWidth

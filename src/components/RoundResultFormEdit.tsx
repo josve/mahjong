@@ -88,7 +88,12 @@ export default function RoundResultFormEdit({
       },
       body: JSON.stringify({...formData, matchId, round}),
     })
-        .then((response) => response.json())
+        .then(async (response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+          }
+          return response.json();
+        })
         .then((data: UpdateResultResponse) => {
           setSnackbarMessage(t("resultUpdated"));
           setSnackbarSeverity("success");
