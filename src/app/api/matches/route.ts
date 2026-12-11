@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import {PoolConnection} from "mysql2/promise";
 import Connection from "@/lib/connection";
 import { v4 as uuidv4 } from "uuid";
 import {auth} from "@/auth";
@@ -19,8 +20,9 @@ export async function POST(request: Request) {
 
   const autotableGameId = await createAutotableGame();
 
-  const connection = await Connection.getInstance().getConnection();
+  let connection: PoolConnection | undefined;
   try {
+    connection = await Connection.getInstance().getConnection();
     // Start a transaction
     await connection.beginTransaction();
 
@@ -53,14 +55,18 @@ export async function POST(request: Request) {
 
     return NextResponse.json(data);
   } catch (error) {
-    // If an error occurs, rollback the transaction
-    await connection.rollback();
     console.error("Error creating match:", error);
+    // If an error occurs, rollback the transaction
+    try {
+      await connection?.rollback();
+    } catch (rollbackError) {
+      console.error("Error rolling back match creation:", rollbackError);
+    }
     return NextResponse.json(
       { error: "Failed to create match" },
       { status: 500 }
     );
   } finally {
-    connection.release();
+    connection?.release();
   }
 }

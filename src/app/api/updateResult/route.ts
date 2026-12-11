@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import {PoolConnection} from "mysql2/promise";
 import Connection from '@/lib/connection';
 import { auth } from "@/auth";
 import {UpdateResultResponse} from "@/types/api";
@@ -16,10 +17,11 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const connection = await Connection.getInstance().getConnection();
   const windOrder = ['E', 'N', 'W', 'S'];
 
+  let connection: PoolConnection | undefined;
   try {
+    const conn = connection = await Connection.getInstance().getConnection();
     const teamIds = Object.keys(scores);
 
     await Promise.all(teamIds.map(async (teamId, i) => {
@@ -44,7 +46,7 @@ export async function POST(req: NextRequest) {
 
       const wind = windOrder[(i - eastIndex + 4) % 4];
 
-      await connection.query(
+      await conn.query(
         "UPDATE Hands SET HAND = ?, HAND_SCORE = ?, IS_WINNER = ?, WIND = ?  WHERE GAME_ID = ? AND ROUND = ? AND TEAM_ID = ?",
         [hand, handScore, teamId === winner, wind, matchId, round, teamId]
       );
@@ -57,6 +59,6 @@ export async function POST(req: NextRequest) {
     console.error('Error updating result:', error);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
   } finally {
-    connection.release();
+    connection?.release();
   }
 }

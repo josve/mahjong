@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import {PoolConnection} from "mysql2/promise";
 import Connection from '@/lib/connection';
 import { auth } from "@/auth";
 
@@ -16,8 +17,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Incorrect playerId' }, { status: 500 });
   }
 
-  const connection = await Connection.getInstance().getConnection();
+  let connection: PoolConnection | undefined;
   try {
+    connection = await Connection.getInstance().getConnection();
     const [rows]: any = await connection.query(
       `SELECT * FROM Teams WHERE TEAM_ID = ? AND PLAYER_ID = ?`,
       [teamId, playerId]
@@ -45,6 +47,6 @@ export async function POST(req: NextRequest) {
     console.error('Error updating team name:', error);
     return NextResponse.json({ error: 'Failed to update team name' }, { status: 500 });
   } finally {
-    connection.release();
+    connection?.release();
   }
 }

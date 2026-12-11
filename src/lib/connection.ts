@@ -15,10 +15,22 @@ export default class Connection {
       waitForConnections: true,
       connectionLimit: 10,
       maxIdle: 10,
-      timezone: "+01:00", 
+      // Keep idle connections alive so they aren't silently dropped by the
+      // server or a firewall/NAT between the app and the database.
+      enableKeepAlive: true,
+      keepAliveInitialDelay: 10000,
+      timezone: "+01:00",
     };
 
     this.pool = mysql.createPool(poolConfig);
+
+    // Log errors on pooled connections (e.g. the server closing the connection)
+    // instead of letting them disappear silently.
+    this.pool.on("connection", (connection) => {
+      connection.on("error", (error) => {
+        console.error("[db] Connection error:", error);
+      });
+    });
   }
 
   public static getInstance(): Connection {
@@ -29,46 +41,24 @@ export default class Connection {
     return this.instance;
   }
 
+  /**
+   * Returns a connection from the pool. Throws if the database can't be reached,
+   * so callers fail loudly (and API routes respond with 500) instead of getting
+   * empty results.
+   */
   public async getConnection(): Promise<PoolConnection> {
-    if (await this.isDatabaseRunning()) {
-      return this.pool.getConnection();
-    } else {
-      return this.getMockConnection();
+    try {
+      return await this.pool.getConnection();
+    } catch (error) {
+      console.error(
+        `[db] Failed to get a database connection (${process.env.DB_HOST}:${process.env.DB_PORT}/${process.env.DB_NAME}):`,
+        error
+      );
+      throw error;
     }
   }
 
   public async closePool(): Promise<void> {
     await this.pool.end();
-  }
-
-  private async isDatabaseRunning(): Promise<boolean> {
-    try {
-      const connection = await this.pool.getConnection();
-      await connection.ping();
-      connection.release();
-      return true;
-    } catch (error) {
-      return false;
-    }
-  }
-
-  private getMockConnection(): any {
-    return {
-      query: async () => [[]],
-      release: () => {},
-      beginTransaction: async () => {},
-      commit: async () => {},
-      rollback: async () => {},
-      changeUser: async () => {},
-      ping: async () => {},
-      statistics: async () => {},
-      end: async () => {},
-      destroy: () => {},
-      pause: () => {},
-      resume: () => {},
-      escape: (value: any) => value,
-      escapeId: (value: any) => value,
-      format: (sql: string, values: any[]) => sql,
-    };
   }
 }
