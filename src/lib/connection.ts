@@ -1,5 +1,37 @@
 import "server-only";
+import fs from "node:fs";
 import mysql, { Pool, PoolConnection } from "mysql2/promise";
+
+const LOOPBACK_HOSTS = ["localhost", "127.0.0.1", "::1"];
+
+/**
+ * MySQL 8 authenticates with caching_sha2_password, which needs the server's
+ * RSA public key whenever the password isn't in the server's cache (e.g. after
+ * a MySQL restart). mysql2 doesn't fetch that key over a non-TLS connection by
+ * default since it could be swapped on the way. Over loopback there is no
+ * network path, so it's allowed there; elsewhere use TLS, a socket, a pinned
+ * key or opt in explicitly.
+ */
+function authOptions(): mysql.PoolOptions {
+  const options: mysql.PoolOptions = {};
+
+  if (process.env.DB_SOCKET_PATH) {
+    options.socketPath = process.env.DB_SOCKET_PATH;
+  }
+  if (process.env.DB_SERVER_PUBLIC_KEY_PATH) {
+    options.serverPublicKey = fs.readFileSync(process.env.DB_SERVER_PUBLIC_KEY_PATH, "utf8");
+  }
+  if (process.env.DB_SSL === "true") {
+    options.ssl = {};
+  }
+
+  const allowEnv = process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL;
+  options.allowPublicKeyRetrieval = allowEnv !== undefined
+    ? allowEnv === "true"
+    : LOOPBACK_HOSTS.includes(process.env.DB_HOST ?? "localhost");
+
+  return options;
+}
 
 export default class Connection {
   private static instance: Connection;
@@ -8,7 +40,7 @@ export default class Connection {
   private constructor() {
     const poolConfig: mysql.PoolOptions = {
       host: process.env.DB_HOST,
-      port: Number(process.env.DB_PORT),
+      port: process.env.DB_PORT ? Number(process.env.DB_PORT) : undefined,
       user: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
@@ -20,6 +52,7 @@ export default class Connection {
       enableKeepAlive: true,
       keepAliveInitialDelay: 10000,
       timezone: "+01:00",
+      ...authOptions(),
     };
 
     this.pool = mysql.createPool(poolConfig);
@@ -51,7 +84,7 @@ export default class Connection {
       return await this.pool.getConnection();
     } catch (error) {
       console.error(
-        `[db] Failed to get a database connection (${process.env.DB_HOST}:${process.env.DB_PORT}/${process.env.DB_NAME}):`,
+        `[db] Failed to get a database connection (${process.env.DB_SOCKET_PATH ?? `${process.env.DB_HOST}:${process.env.DB_PORT ?? 3306}`}/${process.env.DB_NAME}):`,
         error
       );
       throw error;
