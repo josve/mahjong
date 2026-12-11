@@ -29,6 +29,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
             ? NextResponse.json({ message: "Game updated successfully" }, { status: 200 })
             : NextResponse.json({ error: "Game not found" }, { status: 404 });
     } catch (error) {
+        console.error('Error updating upcoming game:', error);
         return NextResponse.json({ error: "Failed to update game" }, { status: 500 });
     }
 }
@@ -54,6 +55,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
             ? NextResponse.json({ message: "Game deleted successfully" }, { status: 200 })
             : NextResponse.json({ error: "Game not found" }, { status: 404 });
     } catch (error) {
+        console.error('Error deleting upcoming game:', error);
         return NextResponse.json({ error: "Failed to delete game" }, { status: 500 });
     }
 }

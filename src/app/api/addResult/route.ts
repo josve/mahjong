@@ -47,8 +47,9 @@ export async function POST(req: NextRequest) {
 
   const windOrder = ['E', 'N', 'W', 'S'];
 
-  const connection = await Connection.getInstance().getConnection();
+  let connection: PoolConnection | undefined;
   try {
+    connection = await Connection.getInstance().getConnection();
     const teamIds = Object.keys(scores);
     const eastIndex = teamIds.indexOf(eastTeam);
     const newRound = await getNewRoundIndex(connection, matchId);
@@ -68,8 +69,9 @@ export async function POST(req: NextRequest) {
     const data: AddResultResponse = { message: 'Results added successfully' };
     return NextResponse.json(data, { status: 200 });
   } catch (error) {
+    console.error('Error adding results:', error);
     return NextResponse.json({ error: 'Failed to add results' }, { status: 500 });
   } finally {
-    connection.release();
+    connection?.release();
   }
 }
