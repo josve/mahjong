@@ -60,6 +60,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `Round ${round} is already registered` }, { status: 409 });
     }
 
+    // All four hands are saved together, or none of them.
+    await connection.beginTransaction();
     for (let i = 0; i < teamIds.length; i++) {
       const teamId = teamIds[i];
       const hand = scores[teamId];
@@ -71,10 +73,20 @@ export async function POST(req: NextRequest) {
         [matchId, teamId, hand, handScore, teamId === winner, wind, newRound, new Date()]
       );
     }
+    await connection.commit();
 
     const data: AddResultResponse = { message: 'Results added successfully' };
     return NextResponse.json(data, { status: 200 });
-  } catch (error) {
+  } catch (error: any) {
+    try {
+      await connection?.rollback();
+    } catch (rollbackError) {
+      console.error('Error rolling back results:', rollbackError);
+    }
+    // Two devices registered the same round at the same moment and the other one won.
+    if (error?.code === 'ER_DUP_ENTRY') {
+      return NextResponse.json({ error: 'Round is already registered' }, { status: 409 });
+    }
     console.error('Error adding results:', error);
     return NextResponse.json({ error: 'Failed to add results' }, { status: 500 });
   } finally {
