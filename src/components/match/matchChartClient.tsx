@@ -1,5 +1,5 @@
 "use client";
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import ReactEcharts from "echarts-for-react";
 import {Box, Button, CircularProgress, Typography} from "@mui/material";
 import {capitalize, formatDate} from "@/lib/formatting";
@@ -24,6 +24,12 @@ interface Props {
 
 export type { Round };
 
+/** The hands as a string that only changes when a hand does, whatever order the rows came back in. */
+function handsSignature(hands: Hand[]): string {
+  const sorted = [...hands].sort((a, b) => a.ROUND - b.ROUND || a.TEAM_ID.localeCompare(b.TEAM_ID));
+  return JSON.stringify(sorted);
+}
+
 export default function MatchChartClient({
                                            matchId,
                                            autoReload,
@@ -34,7 +40,8 @@ export default function MatchChartClient({
                                          }: Props) {
   const t = useTranslations();
   const [data, setData] = useState<MatchChartResponse | null>(null);
-  const [lastRoundCount, setLastRoundCount] = useState<number>(0);
+  // The hands last shown, so polling notices corrected rounds as well as new ones.
+  const lastHandsJson = useRef<string | null>(null);
   const [showConfetti, setShowConfetti] = useState<boolean>(false);
   const [handsToShow, setHandsToShow] = useState<Round>({hands: [], maxHand: 0, maxScore: 0});
   const [showAllRounds, setShowAllRounds] = useState<boolean>(false);
@@ -110,8 +117,8 @@ export default function MatchChartClient({
   const fetchData = async () => {
     const data = await fetchChartData();
     if (data) {
+      lastHandsJson.current = handsSignature(data.hands);
       setData(data);
-      setLastRoundCount(data.hands.length);
     }
   };
 
@@ -123,15 +130,16 @@ export default function MatchChartClient({
     if (autoReload) {
       const interval = setInterval(async () => {
         const newData = await fetchChartData();
-        if (newData && newData.hands.length > lastRoundCount) {
+        const newHandsJson = newData && handsSignature(newData.hands);
+        if (newData && newHandsJson !== lastHandsJson.current) {
+          lastHandsJson.current = newHandsJson;
           setData(newData);
-          setLastRoundCount(newData.hands.length);
         }
       }, 1000);
 
       return () => clearInterval(interval);
     }
-  }, [autoReload, matchId, lastRoundCount]);
+  }, [autoReload, matchId]);
 
   if (!data) {
     return <Box
