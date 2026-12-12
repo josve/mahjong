@@ -3,6 +3,7 @@ import Connection from '@/lib/connection';
 import {PoolConnection} from "mysql2/promise";
 import { auth } from "@/auth";
 import {AddResultResponse} from "@/types/api";
+import {teamIdsInSeatOrder} from "@/lib/seatOrder";
 
 async function getNewRoundIndex(connection: PoolConnection, matchId: string) {
   const [latestRoundResult]: any = await connection.query(
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
   let connection: PoolConnection | undefined;
   try {
     connection = await Connection.getInstance().getConnection();
-    const teamIds = Object.keys(scores);
+    const teamIds = await teamIdsInSeatOrder(connection, matchId, scores);
     const eastIndex = teamIds.indexOf(eastTeam);
     const newRound = await getNewRoundIndex(connection, matchId);
 

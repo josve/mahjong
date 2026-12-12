@@ -3,6 +3,7 @@ import {PoolConnection} from "mysql2/promise";
 import Connection from '@/lib/connection';
 import { auth } from "@/auth";
 import {UpdateResultResponse} from "@/types/api";
+import {teamIdsInSeatOrder} from "@/lib/seatOrder";
 
 export async function POST(req: NextRequest) {
 
@@ -22,7 +23,7 @@ export async function POST(req: NextRequest) {
   let connection: PoolConnection | undefined;
   try {
     const conn = connection = await Connection.getInstance().getConnection();
-    const teamIds = Object.keys(scores);
+    const teamIds = await teamIdsInSeatOrder(conn, matchId, scores);
 
     await Promise.all(teamIds.map(async (teamId, i) => {
       let handScore = 0;
