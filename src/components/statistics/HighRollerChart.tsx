@@ -2,7 +2,8 @@ import React from "react";
 import ReactEcharts from "echarts-for-react";
 import {Typography} from "@mui/material";
 import {HighRollerInfo, MahjongStats, PlayerData} from "@/lib/statistics";
-import {escapeHtml, escapeRichText} from "@/lib/formatting";
+import {escapeHtml} from "@/lib/formatting";
+import {nameCountAxisLabel} from "@/components/statistics/nameCountAxisLabel";
 import {useTranslations} from "next-intl";
 
 interface HighRollerChartProps {
@@ -83,17 +84,10 @@ const HighRollerChart: React.FC<HighRollerChartProps> = ({
             axisTick: {show: false},
             axisLine: {show: false},
             splitLine: {show: true, lineStyle: {color: "#f2f2f2"}},
-            axisLabel: {
-                fontSize: 13,
-                // Name in the player's colour, followed by the number of high rollers.
-                formatter: (name: string, index: number) =>
-                    `{p${index}|${escapeRichText(name)}} {count|${countFormat.format(players[index].highRollers.length)}}`,
-                rich: {
-                    ...Object.fromEntries(players.map(({data}, index) =>
-                        [`p${index}`, {color: data.color, fontSize: 13, fontWeight: "bold"}])),
-                    count: {color: "#888", fontSize: 12},
-                },
-            },
+            // Name in the player's colour, followed by the number of high rollers.
+            axisLabel: nameCountAxisLabel(
+                players.map(({data}) => data.color),
+                players.map(player => countFormat.format(player.highRollers.length))),
         },
         series: players.map(({data, highRollers}, index) => ({
             name: data.name,
