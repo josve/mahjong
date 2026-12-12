@@ -1,4 +1,4 @@
-import { getMatchById, getTeamIdToName } from "@/lib/dbMatch";
+import { getHandsByGameId, getMatchById, getTeamIdToName } from "@/lib/dbMatch";
 import RoundResultFormAdd from "@/components/match/RoundResultFormAdd";
 import {IdToName} from "@/types/db";
 import { getTranslations } from "next-intl/server";
@@ -10,6 +10,8 @@ interface Props {
 export default async function RegisterResultControls({ matchId }: Props) {
   const match = await getMatchById(matchId);
   const teamIdToName = await getTeamIdToName();
+  const hands = await getHandsByGameId(matchId);
+  const nextRound = Math.max(0, ...hands.map((hand) => hand.ROUND)) + 1;
   const t = await getTranslations();
   const relevantTeamIds = [
     match.TEAM_ID_1,
@@ -34,6 +36,7 @@ export default async function RegisterResultControls({ matchId }: Props) {
           <RoundResultFormAdd
             teamIdToName={relevantTeams}
             matchId={matchId}
+            round={nextRound}
           />
           <div style={{ marginTop: "20px" }}>
             <a

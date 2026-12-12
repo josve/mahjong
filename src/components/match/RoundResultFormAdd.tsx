@@ -9,9 +9,12 @@ import {useTranslations} from "next-intl";
 export default function RoundResultFormAdd({
   teamIdToName,
   matchId,
+  round,
 }: {
   readonly teamIdToName: IdToName;
   readonly matchId: string;
+  /** The round this form registers. */
+  readonly round: number;
 }) {
   const t = useTranslations("match");
   const [formData, setFormData] = useState<{ [key: string]: any }>({
@@ -20,6 +23,7 @@ export default function RoundResultFormAdd({
     winner: "-1",
   });
   const [error, setError] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleScoreChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, teamId: string) => {
     const {value} = e.target;
@@ -60,21 +64,33 @@ export default function RoundResultFormAdd({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) {
+      return;
+    }
+    setSubmitting(true);
     setError(false);
     fetch("/api/addResult", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({...formData, matchId}),
+      body: JSON.stringify({...formData, matchId, round}),
     })
         .then(async (response) => {
+          if (response.status === 409) {
+            // The round is already registered: reload to show it.
+            window.location.reload();
+            return null;
+          }
           if (!response.ok) {
             throw new Error(`HTTP ${response.status}: ${await response.text()}`);
           }
           return response.json();
         })
-        .then((data: AddResultResponse) => {
+        .then((data: AddResultResponse | null) => {
+          if (!data) {
+            return;
+          }
           setFormData({
             scores: {},
             eastTeam: "",
@@ -85,6 +101,7 @@ export default function RoundResultFormAdd({
         .catch((error) => {
           console.error("Error adding result:", error);
           setError(true);
+          setSubmitting(false);
         });
   };
 
@@ -156,7 +173,7 @@ export default function RoundResultFormAdd({
             type="submit"
             variant="contained"
             className="button match-add-result-button"
-            disabled={!isFormValid()}
+            disabled={submitting || !isFormValid()}
         >
           {t("addResult")}
         </Button>
