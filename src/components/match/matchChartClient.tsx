@@ -1,7 +1,7 @@
 "use client";
 import React, {useEffect, useRef, useState} from "react";
 import ReactEcharts from "echarts-for-react";
-import {Box, Button, CircularProgress, Typography} from "@mui/material";
+import {Alert, Box, Button, CircularProgress, Typography} from "@mui/material";
 import {capitalize, formatDate} from "@/lib/formatting";
 import {MatchChartResponse} from "@/types/api";
 import {Hand, TeamIdToPlayerIds} from "@/types/db";
@@ -50,6 +50,7 @@ export default function MatchChartClient({
                                          }: Props) {
   const t = useTranslations();
   const [data, setData] = useState<MatchChartResponse | null>(null);
+  const [loadFailed, setLoadFailed] = useState<boolean>(false);
   // The hands last shown, so polling notices corrected rounds as well as new ones.
   const lastHandsJson = useRef<string | null>(null);
   // How many times confetti has been fired; 0 means none yet.
@@ -126,10 +127,13 @@ export default function MatchChartClient({
   };
 
   const fetchData = async () => {
+    setLoadFailed(false);
     const data = await fetchChartData();
     if (data) {
       lastHandsJson.current = handsSignature(data.hands);
       setData(data);
+    } else {
+      setLoadFailed(true);
     }
   };
 
@@ -153,17 +157,21 @@ export default function MatchChartClient({
   }, [autoReload, matchId]);
 
   if (!data) {
+    if (loadFailed) {
+      return <Alert
+          severity="error"
+          sx={{mt: 2}}
+          action={<Button color="inherit" size="small" onClick={fetchData}>{t("matchChart.retry")}</Button>}
+      >
+        {t("matchChart.loadFailed")}
+      </Alert>;
+    }
     return <Box
         sx={{
-          display: 'fixed',
-          top: "0",
-          left: "0",
-          margin: "0",
-          padding: "0",
+          display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
           height: 'calc(100vh - 150px)',
-          width: 'calc(100vw - 50px)',
         }}
     ><CircularProgress/>
     </Box>;
