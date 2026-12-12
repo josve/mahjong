@@ -20,3 +20,21 @@ export function capitalize(value: string): string {
 	}
 	return value
 }
+
+/** Escapes text put into the HTML of a chart tooltip, such as team names that users can change. */
+export function escapeHtml(text: string): string {
+	return text
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;")
+		.replace(/'/g, "&#39;")
+}
+
+/**
+ * Makes text safe inside an ECharts rich-text block (`{style|text}`). ECharts has no escape for
+ * the closing brace, which would end the block early, so it is swapped for a look-alike.
+ */
+export function escapeRichText(text: string): string {
+	return text.replace(/}/g, "\uFF5D")
+}

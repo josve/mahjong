@@ -2,6 +2,7 @@ import ReactEcharts from "echarts-for-react";
 import React, {useState} from "react";
 import {Box, FormControlLabel, Switch, ToggleButton, ToggleButtonGroup, Typography} from "@mui/material";
 import {MahjongStats, PlayerData} from "@/lib/statistics";
+import {escapeHtml, escapeRichText} from "@/lib/formatting";
 import {useTranslations} from "next-intl";
 
 interface BoxPlotProps {
@@ -99,7 +100,7 @@ const BoxPlot: React.FC<BoxPlotProps> = ({
     const format = (value: number) => numberFormat.format(value);
 
     const boxTooltip = (item: Distribution) => [
-        `<b>${item.data.name}</b>`,
+        `<b>${escapeHtml(item.data.name)}</b>`,
         `${t("count")}: ${format(item.count)}`,
         `${t("max")}: ${format(item.max)}`,
         `${t("q3")}: ${format(item.q3)}`,
@@ -117,7 +118,7 @@ const BoxPlot: React.FC<BoxPlotProps> = ({
                 if (params.seriesId === "outliers") {
                     const [value, index] = params.data.value;
                     const name = distributions[index].data.name;
-                    return `<b>${name}</b><br/>${format(value)} (${params.data.count} st)`;
+                    return `<b>${escapeHtml(name)}</b><br/>${format(value)} (${params.data.count} st)`;
                 }
                 const index = params.seriesId === "mean" ? params.data.value[1] : params.dataIndex;
                 return boxTooltip(distributions[index]);
@@ -139,7 +140,7 @@ const BoxPlot: React.FC<BoxPlotProps> = ({
             axisTick: {show: false},
             axisLabel: {
                 fontSize: 13,
-                formatter: (name: string, index: number) => `{p${index}|${name}}`,
+                formatter: (name: string, index: number) => `{p${index}|${escapeRichText(name)}}`,
                 rich: Object.fromEntries(distributions.map((item, index) =>
                     [`p${index}`, {color: item.data.color, fontSize: 13, fontWeight: "bold"}])),
             },

@@ -2,7 +2,7 @@
 import React, {useEffect, useRef, useState} from "react";
 import ReactEcharts from "echarts-for-react";
 import {Box, Button, CircularProgress, Typography} from "@mui/material";
-import {capitalize, formatDate} from "@/lib/formatting";
+import {capitalize, escapeHtml, formatDate} from "@/lib/formatting";
 import {MatchChartResponse} from "@/types/api";
 import {Hand, TeamIdToPlayerIds} from "@/types/db";
 import {HandWithScore} from "@/types/components";
@@ -23,16 +23,6 @@ interface Props {
 }
 
 export type { Round };
-
-/** Escapes text put into the HTML of a chart tooltip, such as team names that users can change. */
-function escapeHtml(text: string): string {
-  return text
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-}
 
 /** The hands as a string that only changes when a hand does, whatever order the rows came back in. */
 function handsSignature(hands: Hand[]): string {
