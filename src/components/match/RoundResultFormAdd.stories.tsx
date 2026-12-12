@@ -8,6 +8,7 @@ const meta = {
     args: {
         teamIdToName: relevantTeams(activeMatch),
         matchId: activeMatch.GAME_ID,
+        round: Math.max(...activeMatch.hands.map((hand) => hand.ROUND)) + 1,
     },
 } satisfies Meta<typeof RoundResultFormAdd>;
 

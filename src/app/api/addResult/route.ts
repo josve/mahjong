@@ -35,7 +35,7 @@ function calculateHandScore(teamIds: string[], i: number, scores: any, hand: any
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
-  const { scores, eastTeam, winner, matchId } = body;
+  const { scores, eastTeam, winner, matchId, round } = body;
 
   if (process.env.REQUIRE_LOGIN) {
     const session = await auth();
@@ -53,6 +53,12 @@ export async function POST(req: NextRequest) {
     const teamIds = Object.keys(scores);
     const eastIndex = teamIds.indexOf(eastTeam);
     const newRound = await getNewRoundIndex(connection, matchId);
+
+    // The form says which round it registers. If that round already exists
+    // (a double click, or another device got there first), don't add it again.
+    if (round !== newRound) {
+      return NextResponse.json({ error: `Round ${round} is already registered` }, { status: 409 });
+    }
 
     for (let i = 0; i < teamIds.length; i++) {
       const teamId = teamIds[i];
