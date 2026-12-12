@@ -2,6 +2,7 @@ import React from "react";
 import ReactEcharts from "echarts-for-react";
 import {Typography} from "@mui/material";
 import {HighRollerInfo, MahjongStats, PlayerData} from "@/lib/statistics";
+import {escapeHtml, escapeRichText} from "@/lib/formatting";
 import {useTranslations} from "next-intl";
 
 interface HighRollerChartProps {
@@ -65,7 +66,7 @@ const HighRollerChart: React.FC<HighRollerChartProps> = ({
             formatter: (params: { data: { name: string, date: string, hand: number, isTeam: boolean } }) => {
                 const {name, date, hand, isTeam} = params.data;
                 const text = t(isTeam ? "highRollerTeamTooltip" : "highRollerTooltip", {date, hand});
-                return `<b>${name}</b><br/>${text}`;
+                return `<b>${escapeHtml(name)}</b><br/>${text}`;
             },
         },
         grid: {left: 8, right: 24, top: 56, bottom: 8, containLabel: true},
@@ -86,7 +87,7 @@ const HighRollerChart: React.FC<HighRollerChartProps> = ({
                 fontSize: 13,
                 // Name in the player's colour, followed by the number of high rollers.
                 formatter: (name: string, index: number) =>
-                    `{p${index}|${name}} {count|${countFormat.format(players[index].highRollers.length)}}`,
+                    `{p${index}|${escapeRichText(name)}} {count|${countFormat.format(players[index].highRollers.length)}}`,
                 rich: {
                     ...Object.fromEntries(players.map(({data}, index) =>
                         [`p${index}`, {color: data.color, fontSize: 13, fontWeight: "bold"}])),

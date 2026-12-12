@@ -2,6 +2,7 @@ import React from "react";
 import ReactEcharts from "echarts-for-react";
 import {Box, Typography} from "@mui/material";
 import {ComebackInfo, MahjongStats, PlayerData} from "@/lib/statistics";
+import {escapeHtml, escapeRichText} from "@/lib/formatting";
 import {useTranslations} from "next-intl";
 
 interface ComebackChartProps {
@@ -65,7 +66,7 @@ const ComebackChart: React.FC<ComebackChartProps> = ({stats, includeTeams}) => {
             formatter: (params: { data: { name: string, date: string, deficit: number, isTeam: boolean } }) => {
                 const {name, date, deficit, isTeam} = params.data;
                 const text = t(isTeam ? "teamTooltip" : "tooltip", {date, deficit: countFormat.format(deficit)});
-                return `<b>${name}</b><br/>${text}`;
+                return `<b>${escapeHtml(name)}</b><br/>${text}`;
             },
         },
         grid: {left: 8, right: 24, top: 56, bottom: 8, containLabel: true},
@@ -86,7 +87,7 @@ const ComebackChart: React.FC<ComebackChartProps> = ({stats, includeTeams}) => {
                 fontSize: 13,
                 // Name in the player's colour, followed by the number of comebacks.
                 formatter: (name: string, index: number) =>
-                    `{p${index}|${name}} {count|${countFormat.format(players[index].comebacks.length)}}`,
+                    `{p${index}|${escapeRichText(name)}} {count|${countFormat.format(players[index].comebacks.length)}}`,
                 rich: {
                     ...Object.fromEntries(players.map(({data}, index) =>
                         [`p${index}`, {color: data.color, fontSize: 13, fontWeight: "bold"}])),

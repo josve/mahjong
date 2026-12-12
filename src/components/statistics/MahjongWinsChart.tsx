@@ -2,6 +2,7 @@ import React, {useState} from "react";
 import ReactEcharts from "echarts-for-react";
 import {Box, ToggleButton, ToggleButtonGroup} from "@mui/material";
 import {MahjongStats, PlayerData} from "@/lib/statistics";
+import {escapeHtml, escapeRichText} from "@/lib/formatting";
 import {useTranslations} from "next-intl";
 
 interface MahjongWinsChartProps {
@@ -41,7 +42,7 @@ const MahjongWinsChart: React.FC<MahjongWinsChartProps> = ({
       trigger: "item",
       formatter: (params: { dataIndex: number }) => {
         const data = players[params.dataIndex];
-        return `<b>${data.name}</b><br/>` + t("mahjongWinsTooltip", {
+        return `<b>${escapeHtml(data.name)}</b><br/>` + t("mahjongWinsTooltip", {
           wins: countFormat.format(data.wins),
           rounds: countFormat.format(data.numRounds),
           rate: rateFormat.format(winRate(data)),
@@ -67,7 +68,7 @@ const MahjongWinsChart: React.FC<MahjongWinsChartProps> = ({
       axisLabel: {
         fontSize: 13,
         // Each name in its player colour.
-        formatter: (name: string, index: number) => `{p${index}|${name}}`,
+        formatter: (name: string, index: number) => `{p${index}|${escapeRichText(name)}}`,
         rich: Object.fromEntries(players.map((data, index) =>
             [`p${index}`, {color: data.color, fontSize: 13, fontWeight: "bold"}])),
       },
