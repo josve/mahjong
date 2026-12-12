@@ -1,4 +1,5 @@
-import { getMatchById, getHandsByGameId, getTeamIdToName } from "@/lib/dbMatch";
+import { getMatchOrNotFound } from "@/lib/matchPage";
+import { getHandsByGameId, getTeamIdToName } from "@/lib/dbMatch";
 import RoundDisplay from "@/components/RoundDisplay";
 import { Metadata } from "next";
 import {auth} from "@/auth";
@@ -15,7 +16,7 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { matchId } = await params;
-  const match = await getMatchById(matchId);
+  const match = await getMatchOrNotFound(matchId);
   const t = await getTranslations();
   return {
     title: t("app.pageTitle", { title: t("match.correctResultFor", { name: match.NAME }) }),
@@ -34,7 +35,7 @@ export default async function EditPage({ params }: PageProps) {
     }
   }
 
-  const match = await getMatchById(matchId);
+  const match = await getMatchOrNotFound(matchId);
   const hands = await getHandsByGameId(matchId);
 
   const teamIdToName = await getTeamIdToName();
