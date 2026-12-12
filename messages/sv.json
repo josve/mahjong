@@ -345,6 +345,8 @@
     "latestRound": "Senaste omgången",
     "showAllRounds": "Visa alla omgångar",
     "allRounds": "Alla omgångar",
-    "showLatestRound": "Visa bara senaste omgången"
+    "showLatestRound": "Visa bara senaste omgången",
+    "loadFailed": "Kunde inte hämta matchen.",
+    "retry": "Försök igen"
   }
 }
