@@ -1,4 +1,4 @@
-import { getMatchById } from "@/lib/dbMatch";
+import { getMatchOrNotFound } from "@/lib/matchPage";
 import MatchChart from "@/components/match/matchChart";
 import { Metadata } from "next";
 import {auth} from "@/auth";
@@ -15,7 +15,7 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { matchId } = await params;
-  const match = await getMatchById(matchId);
+  const match = await getMatchOrNotFound(matchId);
   const t = await getTranslations("app");
   return {
     title: t("pageTitle", { title: match.NAME }),
@@ -24,7 +24,7 @@ export async function generateMetadata({
 
 export default async function Page({ params }: PageProps) {
   const { matchId } = await params;
-  const match = await getMatchById(matchId);
+  const match = await getMatchOrNotFound(matchId);
   const t = await getTranslations("match");
 
   const matchDate = new Date(match.TIME);
