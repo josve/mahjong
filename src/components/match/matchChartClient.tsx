@@ -52,7 +52,10 @@ export default function MatchChartClient({
   const [data, setData] = useState<MatchChartResponse | null>(null);
   // The hands last shown, so polling notices corrected rounds as well as new ones.
   const lastHandsJson = useRef<string | null>(null);
-  const [showConfetti, setShowConfetti] = useState<boolean>(false);
+  // How many times confetti has been fired; 0 means none yet.
+  const [confettiBurst, setConfettiBurst] = useState<number>(0);
+  // The latest round already celebrated or shown when the page loaded.
+  const latestRoundSeen = useRef<number | null>(null);
   const [handsToShow, setHandsToShow] = useState<Round>({hands: [], maxHand: 0, maxScore: 0});
   const [showAllRounds, setShowAllRounds] = useState<boolean>(false);
   const [allHandsExceptFirst, setAllHandsExceptFirst] = useState<Round[]>([]);
@@ -84,31 +87,29 @@ export default function MatchChartClient({
   }, [allHandsExceptFirst]);
 
   useEffect(() => {
-    if (isEditable && handsToShow) {
-      let winner: string | null = null;
-      for (const hand of handsToShow.hands) {
-        if (hand.IS_WINNER) {
-          winner = hand.TEAM_ID;
-        }
-      }
-      if (winner) {
-        let showConfetti = false;
-        if (winner == playerId) {
-          showConfetti = true;
-        } else {
-          const playerIds = teamIdToPlayerIds[winner];
-          if (playerIds) {
-            for (const teamPlayerId of playerIds) {
-              if (teamPlayerId == playerId) {
-                showConfetti = true;
-              }
-            }
-          }
-        }
-        setShowConfetti(showConfetti);
-      }
+    if (!data || !isEditable) {
+      return;
     }
-  }, [handsToShow]);
+    const latestRound = Math.max(0, ...data.hands.map((hand: Hand) => hand.ROUND));
+    // Celebrate a round once, when it arrives; a corrected round is not a new win.
+    // The live view starts from the rounds already played. The register page reloads right
+    // after a round is added, so there the latest round on load is the one just registered.
+    if (latestRoundSeen.current === null) {
+      latestRoundSeen.current = autoReload ? latestRound : latestRound - 1;
+    }
+    if (latestRound <= latestRoundSeen.current) {
+      return;
+    }
+    latestRoundSeen.current = latestRound;
+
+    const winner = data.hands.find((hand: Hand) => hand.ROUND === latestRound && hand.IS_WINNER)?.TEAM_ID;
+    const isMyWin = !!winner && !!playerId
+        && (winner == playerId || (teamIdToPlayerIds[winner] ?? []).some((teamPlayerId) => teamPlayerId == playerId));
+    if (isMyWin) {
+      // A new key starts a fresh burst, also when the same team wins again.
+      setConfettiBurst((burst) => burst + 1);
+    }
+  }, [data]);
 
   const fetchChartData = async (): Promise<MatchChartResponse | null> => {
     try {
@@ -485,8 +486,9 @@ export default function MatchChartClient({
 
   return (
       <>
-        {showConfetti && (
+        {confettiBurst > 0 && (
             <Confetti
+                key={confettiBurst}
                 recycle={false}
             />)}
 
