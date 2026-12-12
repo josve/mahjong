@@ -217,7 +217,7 @@ export default function MatchChartClient({
   }, {});
 
   // Add no-winner team for rounds with no IS_WINNER
-  for (let i = 1; i < numRounds; i++) {
+  for (let i = 1; i <= numRounds; i++) {
     const roundHands = hands.slice(i * 4, (i + 1) * 4);
     const hasWinner = roundHands.some((hand: Hand) => hand.IS_WINNER);
     if (!hasWinner) {
