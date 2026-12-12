@@ -2,8 +2,7 @@ import React from "react";
 import ReactEcharts from "echarts-for-react";
 import {Box, Typography} from "@mui/material";
 import {ComebackInfo, MahjongStats, PlayerData} from "@/lib/statistics";
-import {escapeHtml} from "@/lib/formatting";
-import {nameCountAxisLabel} from "@/components/statistics/nameCountAxisLabel";
+import {escapeHtml, escapeRichText} from "@/lib/formatting";
 import {useTranslations} from "next-intl";
 
 interface ComebackChartProps {
@@ -84,10 +83,17 @@ const ComebackChart: React.FC<ComebackChartProps> = ({stats, includeTeams}) => {
             axisTick: {show: false},
             axisLine: {show: false},
             splitLine: {show: true, lineStyle: {color: "#f2f2f2"}},
-            // Name in the player's colour, followed by the number of comebacks.
-            axisLabel: nameCountAxisLabel(
-                players.map(({data}) => data.color),
-                players.map(player => countFormat.format(player.comebacks.length))),
+            axisLabel: {
+                fontSize: 13,
+                // Name in the player's colour, followed by the number of comebacks.
+                formatter: (name: string, index: number) =>
+                    `{p${index}|${escapeRichText(name)}} {count|${countFormat.format(players[index].comebacks.length)}}`,
+                rich: {
+                    ...Object.fromEntries(players.map(({data}, index) =>
+                        [`p${index}`, {color: data.color, fontSize: 13, fontWeight: "bold"}])),
+                    count: {color: "#888", fontSize: 12},
+                },
+            },
         },
         series: players.map(({data, comebacks}, index) => ({
             name: data.name,
