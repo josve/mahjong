@@ -24,6 +24,16 @@ interface Props {
 
 export type { Round };
 
+/** Escapes text put into the HTML of a chart tooltip, such as team names that users can change. */
+function escapeHtml(text: string): string {
+  return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+}
+
 /** The hands as a string that only changes when a hand does, whatever order the rows came back in. */
 function handsSignature(hands: Hand[]): string {
   const sorted = [...hands].sort((a, b) => a.ROUND - b.ROUND || a.TEAM_ID.localeCompare(b.TEAM_ID));
@@ -410,11 +420,11 @@ export default function MatchChartClient({
                     isWinner: String(!!isWinner),
                     score: formattedHandScore,
                   });
-                  return `<span style="display:inline-block;width:10px;height:10px;background-color:${color};margin-right:5px;"></span>${teamName}: ${
+                  return `<span style="display:inline-block;width:10px;height:10px;background-color:${color};margin-right:5px;"></span>${escapeHtml(teamName)}: ${
                       param.value
-                  } (${details})`;
+                  } (${escapeHtml(details)})`;
                 } else {
-                  return `<span style="display:inline-block;width:10px;height:10px;background-color:${color};margin-right:5px;"></span>${teamName}: ${
+                  return `<span style="display:inline-block;width:10px;height:10px;background-color:${color};margin-right:5px;"></span>${escapeHtml(teamName)}: ${
                       param.value
                   }`;
                 }
