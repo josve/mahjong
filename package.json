@@ -35,11 +35,11 @@
   },
   "devDependencies": {
     "@storybook/addon-docs": "^10.6.10",
-    "@storybook/nextjs-vite": "^10.6.10",
+    "@storybook/nextjs-vite": "^11.0.0",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "storybook": "^10.6.10",
+    "storybook": "^11.0.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.0"
   }
