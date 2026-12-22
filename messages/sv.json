@@ -348,5 +348,31 @@
     "showLatestRound": "Visa bara senaste omgången",
     "loadFailed": "Kunde inte hämta matchen.",
     "retry": "Försök igen"
+  },
+  "statisticsC64": {
+    "logo": "Mahjong",
+    "hiScore": "Hi-score",
+    "averageHiScore": "Medelhand hi-score",
+    "teamsOn": "Lag på",
+    "teamsOff": "Lag av",
+    "noData": "Ingen data",
+    "columns": {
+      "average": "Medel",
+      "averageWin": "Vinst",
+      "best": "Störst",
+      "rounds": "Omg."
+    },
+    "averageNote": "Medelhand per spelad omgång, medelhand vid vinst, största hand och antal omgångar.",
+    "windNote": "Grönt = vinner oftare än sitt snitt. Rött = mer sällan.",
+    "timelineHint": "Peka på en prick för detaljer.",
+    "distributionHint": "Peka på en spelare för detaljer.",
+    "distributionNote": "Lådan visar de mittersta 50 % av värdena, det svarta strecket är medianen och den vita fyrkanten medelvärdet. Prickar är ovanligt höga eller låga värden.",
+    "scroller": {
+      "leader": "Grattis {name} som leder med {score} poäng",
+      "chaser": "{name} jagar på {score}",
+      "average": "{name} har bästa medelhanden {value}",
+      "biggest": "Största handen {hand} har {name}",
+      "greetings": "Hälsningar till alla runt bordet"
+    }
   }
 }
