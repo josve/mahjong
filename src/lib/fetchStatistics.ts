@@ -2,7 +2,7 @@ import {StatisticsResponse} from "@/types/api";
 import {fetchAllTeamsAndPlayers, getTeamAndPlayerColors, getTeamIdToName, getTeamIdToPlayerIds} from "@/lib/dbMatch";
 import fetchMatches from "@/lib/fetchMatches";
 
-/** Everything the statistics pages need. */
+/** Everything the statistics page needs. */
 export default async function fetchStatistics(): Promise<StatisticsResponse> {
     const teamIdToName = await getTeamIdToName();
     const teamIdToPlayerIds = await getTeamIdToPlayerIds();
