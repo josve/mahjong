@@ -1,5 +1,5 @@
 import React from "react";
-import RoundResultFormEdit from "./RoundResultFormEdit";
+import RoundResultFormEdit from "@/components/match/RoundResultFormEdit";
 import {Hand, IdToName} from "@/types/db";
 import {useTranslations} from "next-intl";
 

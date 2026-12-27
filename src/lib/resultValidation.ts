@@ -8,6 +8,12 @@ export interface MatchForResult {
   TEAM_ID_4: string;
 }
 
+/** Whether a hand, as text from a form or as a number, is one that a team can have. */
+export function isValidHand(value: unknown): boolean {
+  const hand = Number(value);
+  return value !== '' && value !== null && Number.isInteger(hand) && hand >= 0 && hand % 2 === 0;
+}
+
 /** Checks a submitted or corrected round against the match. Returns an error message, or null when the round is valid. */
 export function validateResult(match: MatchForResult, scores: unknown, eastTeam: unknown, winner: unknown): string | null {
   if (!isActiveMatch(match)) {
@@ -22,8 +28,7 @@ export function validateResult(match: MatchForResult, scores: unknown, eastTeam:
     return "scores must contain exactly the match's four teams";
   }
   for (const value of Object.values(scores)) {
-    const hand = Number(value);
-    if (value === '' || value === null || !Number.isInteger(hand) || hand < 0 || hand % 2 !== 0) {
+    if (!isValidHand(value)) {
       return 'Every score must be an even, non-negative whole number';
     }
   }
