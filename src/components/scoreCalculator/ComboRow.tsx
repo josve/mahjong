@@ -6,8 +6,8 @@ import {Combo, ComboId, isEmptyCombo} from "@/lib/handScore";
 interface Props {
     /** The combination's place in the hand, counted from 1. */
     readonly number: number;
-    /** The choices in menu order; null is a divider. */
-    readonly options: readonly (ComboId | null)[];
+    /** The choices, in groups with a divider between them. */
+    readonly options: readonly ComboId[][];
     readonly combo: Combo;
     readonly points: number;
     readonly onChange: React.Dispatch<Combo>;
@@ -32,9 +32,12 @@ export default function ComboRow({number, options, combo, points, onChange}: Pro
                         onChange={(event) => {
                             onChange({...combo, name: event.target.value});
                         }}>
-                    {options.map((option, optionIndex) => option === null
-                        ? <MenuItem key={`divider-${optionIndex}`} disabled>------</MenuItem>
-                        : <MenuItem key={option} value={option}>{t(`combos.${option}`)}</MenuItem>)}
+                    {options.flatMap((group, groupIndex) => [
+                        groupIndex > 0 && <MenuItem key={`divider-${group[0]}`} disabled>------</MenuItem>,
+                        ...group.map((option) => (
+                            <MenuItem key={option} value={option}>{t(`combos.${option}`)}</MenuItem>
+                        )),
+                    ])}
                 </Select>
             </FormControl>
             <FormControlLabel

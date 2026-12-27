@@ -7,14 +7,14 @@ import ScoreLines from "@/components/scoreCalculator/ScoreLines";
 import {LIMIT_HAND} from "@/lib/gameRules";
 import {calculateHand, Combo, ComboId, EMPTY_HAND, HandInput} from "@/lib/handScore";
 
-/** The choices for the four sets, in menu order; null is a divider. */
-const SET_OPTIONS: readonly (ComboId | null)[] = [
-    "none", null,
-    "chow", null,
-    "pungLow", "pungHigh", "pungOtherWind", "pungOwnWind", "pungDragons", null,
-    "kongLow", "kongHigh", "kongOtherWind", "kongOwnWind", "kongDragons",
+/** The choices for the four sets, in the groups that the menu shows them in. */
+const SET_OPTIONS: readonly ComboId[][] = [
+    ["none"],
+    ["chow"],
+    ["pungLow", "pungHigh", "pungOtherWind", "pungOwnWind", "pungDragons"],
+    ["kongLow", "kongHigh", "kongOtherWind", "kongOwnWind", "kongDragons"],
 ];
-const PAIR_OPTIONS: readonly (ComboId | null)[] = ["noPair", null, "otherPair", "pairDragons", "pairOwnWind"];
+const PAIR_OPTIONS: readonly ComboId[][] = [["noPair"], ["otherPair", "pairDragons", "pairOwnWind"]];
 const NUMBER_OF_SETS = 4;
 
 export default function ScoreCalculatorPage() {
@@ -61,7 +61,7 @@ export default function ScoreCalculatorPage() {
                               number={index + 1}
                               options={index < NUMBER_OF_SETS ? SET_OPTIONS : PAIR_OPTIONS}
                               combo={combo}
-                              points={score.comboPoints[index]}
+                              points={score.comboPoints.at(index) ?? 0}
                               onChange={(changed) => {
                                   changeCombo(index, changed);
                               }}/>
