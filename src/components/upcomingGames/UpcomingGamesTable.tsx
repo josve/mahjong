@@ -17,6 +17,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import SaveIcon from "@mui/icons-material/Save";
 import CancelIcon from "@mui/icons-material/Cancel";
 import { useTranslations } from "next-intl";
+import { toDateTimeInput } from "@/lib/formatting";
 
 interface UpcomingGamesTableProps {
     upcomingGames: UpcomingGame[];
@@ -36,8 +37,7 @@ export default function UpcomingGamesTable({
 
     const handleEditClick = (game: UpcomingGame) => {
         setEditRowId(game.id);
-        // Convert the Date to an ISO string suitable for <input type="datetime-local" />
-        setEditGameTime(new Date(game.game_time).toISOString().slice(0, 16));
+        setEditGameTime(toDateTimeInput(game.game_time));
         setEditMeetingLink(game.meeting_link || "");
     };
 
