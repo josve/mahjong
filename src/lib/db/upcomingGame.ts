@@ -2,7 +2,6 @@
 
 import Connection from "@/lib/connection";
 import { UpcomingGame } from "@/types/db";
-import moment from 'moment';
 
 export async function getNextUpcomingGame(): Promise<UpcomingGame | null> {
     const connection = await Connection.getInstance().getConnection();
@@ -46,7 +45,7 @@ export async function createUpcomingGame(gameTime: Date, meetingLink?: string | 
       INSERT INTO upcoming_games (game_time, meeting_link)
       VALUES (?, ?)
       `,
-            [moment(gameTime).format('YYYY-MM-DD HH:mm:ss'), meetingLink || null]
+            [gameTime, meetingLink || null]
         );
 
         return result.insertId; // Return the ID of the new game
@@ -64,7 +63,7 @@ export async function updateUpcomingGame(gameId: number, gameTime: Date, meeting
       SET game_time = ?, meeting_link = ?
       WHERE id = ?
       `,
-            [moment(gameTime).format('YYYY-MM-DD HH:mm:ss'), meetingLink || null, gameId]
+            [gameTime, meetingLink || null, gameId]
         );
 
         return result.affectedRows > 0; // Return true if the update was successful

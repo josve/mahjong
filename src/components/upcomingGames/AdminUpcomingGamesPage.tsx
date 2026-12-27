@@ -13,14 +13,15 @@ import {
 import UpcomingGamesTable from "./UpcomingGamesTable";
 import moment from 'moment';
 import { useTranslations } from "next-intl";
+import { toDateTimeInput } from "@/lib/formatting";
 
 interface AdminUpcomingGamesPageProps {
     readonly upcomingGames: UpcomingGame[];
 }
 
-/** A month from now at 19:00, in the format the date field takes. */
+/** A month from now at 19:00, as the value of the date field. */
 const suggestedGameTime = () =>
-    moment().add(1, "month").set({hour: 19, minute: 0, second: 0}).format("YYYY-MM-DD HH:mm:ss");
+    toDateTimeInput(moment().add(1, "month").set({hour: 19, minute: 0, second: 0}).toDate());
 
 export default function AdminUpcomingGamesPage({upcomingGames}: AdminUpcomingGamesPageProps) {
     const t = useTranslations();
@@ -48,7 +49,8 @@ export default function AdminUpcomingGamesPage({upcomingGames}: AdminUpcomingGam
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    gameTime: newGameTime,
+                    // The exact time, since the server may be in another time zone.
+                    gameTime: new Date(newGameTime),
                     meetingLink: newMeetingLink || null,
                 }),
             });

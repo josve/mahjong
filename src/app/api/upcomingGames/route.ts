@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     }
 
     try {
-        const resultId = await createUpcomingGame(gameTime, meetingLink);
+        const resultId = await createUpcomingGame(new Date(gameTime), meetingLink);
 
         return NextResponse.json({ id: resultId, message: "Game created successfully" }, { status: 201 });
     } catch (error) {

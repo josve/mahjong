@@ -23,7 +23,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     }
 
     try {
-        const success = await updateUpcomingGame(gameId, gameTime, meetingLink);
+        const success = await updateUpcomingGame(gameId, new Date(gameTime), meetingLink);
 
         return success
             ? NextResponse.json({ message: "Game updated successfully" }, { status: 200 })

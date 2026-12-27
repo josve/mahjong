@@ -1,3 +1,5 @@
+import moment from "moment";
+
 //various shared formatting functions
 
 //returns a formatted date string based on timestamp, for example match time
@@ -37,4 +39,9 @@ export function escapeHtml(text: string): string {
  */
 export function escapeRichText(text: string): string {
 	return text.replace(/}/g, "\uFF5D")
+}
+
+/** The value of an <input type="datetime-local">, which is in the user's own time zone. */
+export function toDateTimeInput(time: Date | string): string {
+	return moment(time).format("YYYY-MM-DDTHH:mm");
 }
