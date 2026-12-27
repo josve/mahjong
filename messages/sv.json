@@ -68,7 +68,6 @@
     "standings": "Ställning",
     "roundNumber": "Omgång {round}",
     "start": "Start",
-    "teamScore": "{team} poäng",
     "updateResult": "Ändra resultat",
     "resultUpdated": "Resultat är uppdaterat!",
     "resultUpdateFailed": "Misslyckades med att uppdatera resultatet.",

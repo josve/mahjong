@@ -1,9 +1,9 @@
 import type {Meta, StoryObj} from "@storybook/nextjs-vite";
-import RoundResultFormEdit from "@/components/RoundResultFormEdit";
+import RoundResultFormEdit from "@/components/match/RoundResultFormEdit";
 import {activeMatch, handsForRound, relevantTeams} from "@/stories/fixtures";
 
 const meta = {
-    title: "Components/RoundResultFormEdit",
+    title: "Components/Match/RoundResultFormEdit",
     component: RoundResultFormEdit,
     args: {
         round: "5",
