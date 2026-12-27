@@ -19,6 +19,14 @@ Note however that this way of running the system is not as strict as running it 
 nmp run build
 ```
 
+# Lint
+
+```
+npm run lint
+```
+
+Runs [Oxlint](https://oxc.rs/docs/guide/usage/linter) and the TypeScript type check. The rules are in `.oxlintrc.json`.
+
 # Tests
 
 ```

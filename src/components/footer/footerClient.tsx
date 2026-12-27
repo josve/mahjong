@@ -15,7 +15,6 @@ import Paper from "@mui/material/Paper";
 import Link from "next/link";
 import { Session } from "next-auth";
 import { getNavigationItems, NavigationItem } from "@/lib/navigationItems";
-import MoreVertIcon from '@mui/icons-material/MoreVert';
 import {MoreHoriz} from "@mui/icons-material";
 import {useTranslations} from "next-intl";
 
@@ -73,7 +72,7 @@ export default function FooterClient({ session }: Props) {
                     className="footer"
                 >
                     {/* Render the first three navigation items */}
-                    {directItems.map((item, index) => (
+                    {directItems.map((item) => (
                         <BottomNavigationAction
                             key={item.label}
                             label={item.label}

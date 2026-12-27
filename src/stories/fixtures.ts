@@ -233,7 +233,7 @@ export const matchesDesc = [...matches].sort((a, b) => b.TIME.getTime() - a.TIME
 export const matchesAsc = [...matchesDesc].reverse();
 
 export function toMatchWithIdx(game: GameWithHands): MatchWithIdx {
-    const {hands, ...match} = game;
+    const {hands: _hands, ...match} = game;
     return {...match, GAME_IDX: matchesAsc.findIndex((m) => m.GAME_ID === game.GAME_ID)};
 }
 

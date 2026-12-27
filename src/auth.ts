@@ -49,7 +49,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         brandColor: "#753e27"
     },
   callbacks: {
-    async signIn({ user, account, profile, email, credentials }) {
+    async signIn({ user, account, profile }) {
       const connection = await Connection.getInstance().getConnection();
       try {
         const [rows]: any = await connection.query(
@@ -73,7 +73,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         connection.release();
       }
     },
-    async session({ session, token, user }) {
+    async session({ session, token }) {
       const connection = await Connection.getInstance().getConnection();
       try {
         const [rows]: any = await connection.query(

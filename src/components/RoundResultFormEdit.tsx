@@ -94,7 +94,7 @@ export default function RoundResultFormEdit({
           }
           return response.json();
         })
-        .then((data: UpdateResultResponse) => {
+        .then((_data: UpdateResultResponse) => {
           setSnackbarMessage(t("resultUpdated"));
           setSnackbarSeverity("success");
           setSnackbarOpen(true);

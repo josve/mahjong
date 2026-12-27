@@ -50,7 +50,7 @@ export function buildRounds(hands: readonly Hand[]): Round[] {
     }
 
     for (let i = 0; i < handsToProcess.length; i += 4) {
-        const sortedRound = [...handsToProcess.slice(i, i + 4)].sort(sortByTeamId);
+        const sortedRound = handsToProcess.slice(i, i + 4).sort(sortByTeamId);
         const previousWinlessStreaks = {...teamWinlessStreak};
 
         for (const hand of sortedRound) {

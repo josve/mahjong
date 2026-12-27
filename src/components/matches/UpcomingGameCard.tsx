@@ -23,10 +23,10 @@ interface UpcomingGameCardProps {
     suggestedTeams?: TeamDetails[];
 }
 
-const StyledCard = styled(Card)(({ theme }) => ({
+const StyledCard = styled(Card)({
     backgroundColor: '#ffffff',
     position: 'relative',
-}));
+});
 
 export default function UpcomingGameCard({ upcomingGame, session, suggestedTeams = [] }: UpcomingGameCardProps) {
     const t = useTranslations("matches");

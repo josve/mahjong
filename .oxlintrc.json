@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "react", "nextjs"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/jsx-key": "error",
+    // Warnings until the existing code is fixed.
+    "react/exhaustive-deps": "warn",
+    "react/set-state-in-effect": "warn"
+  },
+  // The migrations follow the db-migrate template and are not changed once they have run.
+  "ignorePatterns": ["migrations", "storybook-static", "next-env.d.ts"]
+}
