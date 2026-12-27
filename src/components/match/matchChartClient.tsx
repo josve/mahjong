@@ -522,7 +522,7 @@ export default function MatchChartClient({
         {handsToShow && handsToShow.hands.length > 0 && showAllRounds && (<>
           <Typography variant="h5" style={{paddingTop: 30, paddingBottom: 10}}>{t("matchChart.allRounds")}</Typography>
           {allHandsExceptFirst.map(((round) => (
-              <Box style={{paddingTop: 10}}>
+              <Box key={round.hands[0].ROUND} style={{paddingTop: 10}}>
                 <LastRoundDisplay teamIdToName={data.teamIdToName} round={round}/>
               </Box>
           )))}

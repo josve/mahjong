@@ -1,7 +1,6 @@
 "use client";
 import React, { useState } from "react";
 import { UpcomingGame } from "@/types/db";
-import { Session } from "next-auth";
 import {
     Typography,
     Box,
@@ -16,27 +15,18 @@ import moment from 'moment';
 import { useTranslations } from "next-intl";
 
 interface AdminUpcomingGamesPageProps {
-    session: Session;
     upcomingGames: UpcomingGame[];
 }
 
-export default function AdminUpcomingGamesPage({
-                                                   session,
-                                                   upcomingGames,
-                                               }: AdminUpcomingGamesPageProps) {
-    const user = session.user;
+/** A month from now at 19:00, in the format the date field takes. */
+const suggestedGameTime = () =>
+    moment().add(1, "month").set({hour: 19, minute: 0, second: 0}).format("YYYY-MM-DD HH:mm:ss");
+
+export default function AdminUpcomingGamesPage({upcomingGames}: AdminUpcomingGamesPageProps) {
     const t = useTranslations();
 
-    // If you have an admin check, you can do it here:
-    if (!user) {
-        return <Typography variant="h6">{t("common.accessDenied")}</Typography>;
-    }
-
     const [games, setGames] = useState<UpcomingGame[]>(upcomingGames);
-    let initialDate = new Date();
-    initialDate.setHours(19, 0, 0);
-
-    const [newGameTime, setNewGameTime] = useState<string>(moment(initialDate).months(1).format('YYYY-MM-DD HH:mm:ss'));
+    const [newGameTime, setNewGameTime] = useState<string>(suggestedGameTime);
     const [newMeetingLink, setNewMeetingLink] = useState<string>("");
     const [errorMessage, setErrorMessage] = useState<string>("");
 

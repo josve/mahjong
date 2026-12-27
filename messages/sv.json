@@ -17,7 +17,6 @@
     "rounds": "{count} omgångar",
     "mustBeLoggedIn": "Du måste vara inloggad för att se denna sida.",
     "matchTooOld": "Matchen är för gammal för att göra ändringar.",
-    "accessDenied": "Åtkomst nekad",
     "winds": {
       "E": "Öst",
       "N": "Nord",
