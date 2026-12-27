@@ -57,6 +57,18 @@ describe("calculateHand", () => {
         expect(total({combos, isFullFlush: true})).toBe(160);
     });
 
+    it("gives a hidden hand 2 points on a discarded tile, and doubles it on a self-drawn one", () => {
+        const combos = hidden("chow", "chow", "chow", "chow", "otherPair");
+        expect(total({combos})).toBe(10 + 10 + 2);
+        expect(total({combos, isSelfTouch: true})).toBe((10 + 10 + 2) * 2);
+    });
+
+    it("counts a hand with an open pair as hidden only for the 2 points", () => {
+        const combos = [...hidden("chow", "chow", "chow", "chow"), ...open("otherPair")];
+        expect(total({combos})).toBe(22);
+        expect(total({combos, isSelfTouch: true})).toBe(22);
+    });
+
     it("ignores the choices for a complete hand until it is complete", () => {
         expect(total({combos: open("chow", "chow", "chow", "none", "otherPair"), isSelfTouch: true, isFullChow: true, isFullFlush: true})).toBe(0);
     });
