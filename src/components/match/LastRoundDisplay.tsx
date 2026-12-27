@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import { Hand, IdToName } from '@/types/db';
+import { IdToName } from '@/types/db';
 import {
     Typography,
     Grid,
@@ -74,16 +74,6 @@ export default function LastRoundDisplay({ teamIdToName, round }: Props) {
                 animate="visible"
             >
                 {hands.map((hand) => {
-
-                    let oldHand: Hand | undefined = undefined;
-                    if (round.previousHand) {
-                        for (const prevHand of round.previousHand) {
-                            if (prevHand.TEAM_ID === hand.TEAM_ID) {
-                                oldHand = prevHand;
-                            }
-                        }
-                    }
-
                     const isWinner = hand.IS_WINNER;
 
                     const hasHighestWin = highestScorePlayer == hand.TEAM_ID;

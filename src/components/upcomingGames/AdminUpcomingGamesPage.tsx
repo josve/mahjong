@@ -15,7 +15,7 @@ import moment from 'moment';
 import { useTranslations } from "next-intl";
 
 interface AdminUpcomingGamesPageProps {
-    upcomingGames: UpcomingGame[];
+    readonly upcomingGames: UpcomingGame[];
 }
 
 /** A month from now at 19:00, in the format the date field takes. */

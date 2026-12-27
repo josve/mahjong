@@ -28,13 +28,13 @@ interface Props {
     readonly colors?: IdToColorMap;
 }
 
-const StyledCard = styled(Card)(({ theme }) => ({
+const StyledCard = styled(Card)({
     backgroundColor: '#ffffff', // Ensures the card background is white
     position: 'relative', // To position the active indicator absolutely within the card
     height: '100%', // Fill the grid cell so cards in the same row get equal height
     display: 'flex',
     flexDirection: 'column',
-}));
+});
 
 export default function MatchGridItemClient({ index, match, idToName, records, colors }: Props) {
     const t = useTranslations("common");
