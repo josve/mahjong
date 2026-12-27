@@ -24,8 +24,6 @@ export interface ScoreLine {
   readonly text: "mahjong" | "selfTouch" | "noScoreMahjong" | "almostSelfTouch"
     | "noChows" | "fullChow" | "fullFlush" | "halfFlush" | "allHidden" | "dragons" | "ownWind" | "threeHidden";
   readonly value: number;
-  /** Set when the line is shown but left out of the total. */
-  readonly isNotCounted?: boolean;
 }
 
 export interface HandScore {
@@ -100,14 +98,14 @@ export function calculateHand({flowers, combos, isSelfTouch, isFullChow, isHalfF
     [true, {text: "mahjong", value: 10}],
     [isSelfTouch, {text: "selfTouch", value: 2}],
     [comboPoints.every((points) => points === 0), {text: "noScoreMahjong", value: 10}],
-    [!isSelfTouch && combos.slice(0, 4).every(({isHidden}) => isHidden), {text: "almostSelfTouch", value: 2, isNotCounted: true}],
+    [!isSelfTouch && combos.slice(0, 4).every(({isHidden}) => isHidden), {text: "almostSelfTouch", value: 2}],
   ]) : [];
   const mahjongMultipliers = isMahjong ? applying([
     [count("chow") === 0, {text: "noChows", value: 2}],
     [isFullChow && count("chow") >= 3, {text: "fullChow", value: 2}],
     [isFullFlush, {text: "fullFlush", value: 8}],
     [isHalfFlush, {text: "halfFlush", value: 2}],
-    [combos.every(({isHidden}) => isHidden), {text: "allHidden", value: 2, isNotCounted: true}],
+    [isSelfTouch && combos.every(({isHidden}) => isHidden), {text: "allHidden", value: 2}],
   ]) : [];
   const multipliers = applying([
     [dragons > 0, {text: "dragons", value: 2 ** dragons}],
@@ -118,10 +116,9 @@ export function calculateHand({flowers, combos, isSelfTouch, isFullChow, isHalfF
   const points = [
     flowerPoints,
     ...comboPoints,
-    ...mahjongPoints.filter((line) => !line.isNotCounted).map(({value}) => value),
+    ...mahjongPoints.map(({value}) => value),
   ].reduce((sum, value) => sum + value, 0);
   const total = [...mahjongMultipliers, ...multipliers]
-    .filter((line) => !line.isNotCounted)
     .reduce((product, {value}) => product * value, points);
 
   return {isMahjong, flowerPoints, comboPoints, mahjongPoints, mahjongMultipliers, multipliers, total};
