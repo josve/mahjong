@@ -4,6 +4,7 @@ import {PoolConnection} from "mysql2/promise";
 import { auth } from "@/auth";
 import {AddResultResponse} from "@/types/api";
 import {ACTIVE_MATCH_WINDOW_MS} from "@/lib/matchRecords";
+import {calculateRound} from "@/lib/scoring";
 
 async function getNewRoundIndex(connection: PoolConnection, matchId: string) {
   const [latestRoundResult]: any = await connection.query(
@@ -12,26 +13,6 @@ async function getNewRoundIndex(connection: PoolConnection, matchId: string) {
   );
   const latestRound = latestRoundResult[0]?.latestRound || 0;
   return latestRound + 1;
-}
-
-function calculateHandScore(teamIds: string[], i: number, scores: any, hand: any, teamId: string, eastTeam: string, winner: string) {
-  let handScore = 0;
-  // Calculate the hand score based on the difference with other players
-  for (let j = 0; j < teamIds.length; j++) {
-    if (i !== j) {
-      const otherHand = scores[teamIds[j]];
-      let difference = hand - otherHand;
-      if (teamId === eastTeam || teamIds[j] === eastTeam) {
-        difference *= 2;
-      }
-      if (teamId === winner) {
-        handScore += difference < 0 ? 0 : difference;
-      } else {
-        handScore += difference;
-      }
-    }
-  }
-  return handScore;
 }
 
 interface MatchForResult {
@@ -88,8 +69,6 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const windOrder = ['E', 'N', 'W', 'S'];
-
   let connection: PoolConnection | undefined;
   try {
     connection = await Connection.getInstance().getConnection();
@@ -108,8 +87,6 @@ export async function POST(req: NextRequest) {
     // The form sends the scores as text; store them as numbers.
     scores = Object.fromEntries(Object.entries(scores).map(([teamId, hand]) => [teamId, Number(hand)]));
 
-    const teamIds = Object.keys(scores);
-    const eastIndex = teamIds.indexOf(eastTeam);
     const newRound = await getNewRoundIndex(connection, matchId);
 
     // The form says which round it registers. If that round already exists
@@ -120,15 +97,10 @@ export async function POST(req: NextRequest) {
 
     // All four hands are saved together, or none of them.
     await connection.beginTransaction();
-    for (let i = 0; i < teamIds.length; i++) {
-      const teamId = teamIds[i];
-      const hand = scores[teamId];
-      let handScore = calculateHandScore(teamIds, i, scores, hand, teamId, eastTeam, winner);
-      const wind = windOrder[(i - eastIndex + 4) % 4];
-
+    for (const {teamId, hand, handScore, isWinner, wind} of calculateRound({scores, eastTeam, winner})) {
       await connection.query(
         'INSERT INTO Hands (GAME_ID, TEAM_ID, HAND, HAND_SCORE, IS_WINNER, WIND, ROUND, TIME) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        [matchId, teamId, hand, handScore, teamId === winner, wind, newRound, new Date()]
+        [matchId, teamId, hand, handScore, isWinner, wind, newRound, new Date()]
       );
     }
     await connection.commit();

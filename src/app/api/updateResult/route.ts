@@ -3,6 +3,7 @@ import {PoolConnection} from "mysql2/promise";
 import Connection from '@/lib/connection';
 import { auth } from "@/auth";
 import {UpdateResultResponse} from "@/types/api";
+import {calculateRound} from "@/lib/scoring";
 
 export async function POST(req: NextRequest) {
 
@@ -17,38 +18,14 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const windOrder = ['E', 'N', 'W', 'S'];
-
   let connection: PoolConnection | undefined;
   try {
     const conn = connection = await Connection.getInstance().getConnection();
-    const teamIds = Object.keys(scores);
 
-    await Promise.all(teamIds.map(async (teamId, i) => {
-      let handScore = 0;
-      const hand = scores[teamId];
-      const eastIndex = teamIds.indexOf(eastTeam);
-
-      for (let j = 0; j < teamIds.length; j++) {
-        if (i !== j) {
-          const otherHand = scores[teamIds[j]];
-          let difference = hand - otherHand;
-          if (teamId === eastTeam || teamIds[j] === eastTeam) {
-            difference *= 2;
-          }
-          if (teamId === winner) {
-            handScore += difference < 0 ? 0 : difference;
-          } else {
-            handScore += difference;
-          }
-        }
-      }
-
-      const wind = windOrder[(i - eastIndex + 4) % 4];
-
+    await Promise.all(calculateRound({scores, eastTeam, winner}).map(async ({teamId, hand, handScore, isWinner, wind}) => {
       await conn.query(
         "UPDATE Hands SET HAND = ?, HAND_SCORE = ?, IS_WINNER = ?, WIND = ?  WHERE GAME_ID = ? AND ROUND = ? AND TEAM_ID = ?",
-        [hand, handScore, teamId === winner, wind, matchId, round, teamId]
+        [hand, handScore, isWinner, wind, matchId, round, teamId]
       );
     }));
 
