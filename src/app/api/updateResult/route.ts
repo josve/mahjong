@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import {ResultSetHeader} from "mysql2/promise";
 import {UpdateResultResponse} from "@/types/api";
 import {handleResultRequest, ResultRequestError} from "@/lib/resultRequest";
 import {calculateRound} from "@/lib/scoring";
@@ -12,7 +13,7 @@ export async function POST(req: NextRequest) {
     }
 
     for (const {teamId, hand, handScore, isWinner, wind} of calculateRound(result)) {
-      const [updated]: any = await connection.query(
+      const [updated] = await connection.query<ResultSetHeader>(
         "UPDATE Hands SET HAND = ?, HAND_SCORE = ?, IS_WINNER = ?, WIND = ? WHERE GAME_ID = ? AND ROUND = ? AND TEAM_ID = ?",
         [hand, handScore, isWinner, wind, matchId, round, teamId]
       );

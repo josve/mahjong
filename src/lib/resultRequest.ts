@@ -1,9 +1,9 @@
 import "server-only";
 import {NextRequest, NextResponse} from "next/server";
-import {PoolConnection} from "mysql2/promise";
+import {PoolConnection, RowDataPacket} from "mysql2/promise";
 import {auth} from "@/auth";
 import Connection from "@/lib/connection";
-import {validateResult} from "@/lib/resultValidation";
+import {MatchForResult, validateResult} from "@/lib/resultValidation";
 import {RoundInput} from "@/lib/scoring";
 
 /** Thrown to answer a request to add or correct a round with an error. */
@@ -40,7 +40,7 @@ async function requireLogin() {
 
 async function readResult(connection: PoolConnection, body: any): Promise<RoundInput> {
   const {matchId, scores, eastTeam, winner} = body;
-  const [matchRows]: any = await connection.query(
+  const [matchRows] = await connection.query<(MatchForResult & RowDataPacket)[]>(
     "SELECT TIME, TEAM_ID_1, TEAM_ID_2, TEAM_ID_3, TEAM_ID_4 FROM Games WHERE GAME_ID = ?",
     [matchId]
   );
