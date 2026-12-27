@@ -338,7 +338,6 @@
   "matchChart": {
     "unknownTeam": "Okänt lag",
     "noWinner": "Ingen vinnare",
-    "winsTooltip": "{team}: {wins} vinster ({percentage}%)",
     "handDetails": "{wind} {hand}p{isWinner, select, true { mahjong} other {}}, {score}",
     "latestRound": "Senaste omgången",
     "showAllRounds": "Visa alla omgångar",

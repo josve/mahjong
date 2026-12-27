@@ -16,7 +16,7 @@ import type {
 } from "@/types/db";
 import type {MatchChartResponse, StatisticsResponse, TeamsResponse} from "@/types/api";
 import {MahjongStats} from "@/lib/statistics";
-import type {Round} from "@/components/match/matchChartClient";
+import type {Round} from "@/lib/rounds";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
