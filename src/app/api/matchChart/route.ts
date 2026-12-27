@@ -11,10 +11,13 @@ export async function GET(req: NextRequest) {
   }
 
   try {
+    const match = await getMatchById(matchId);
+    if (!match) {
+      return NextResponse.json({ error: 'Match not found' }, { status: 404 });
+    }
     const hands = await getHandsByGameId(matchId);
     const teamIdToName = await getTeamIdToName();
     const teamColors = await getTeamColors();
-    const match = await getMatchById(matchId);
 
     const data: MatchChartResponse = {
       hands,

@@ -1,4 +1,4 @@
-import { getMatchById } from "@/lib/dbMatch";
+import { getMatchOrNotFound } from "@/lib/matchPage";
 import { 
 formatDate, 
 capitalize 
@@ -11,7 +11,7 @@ interface Props {
 }
 
 export default async function MatchHeader({ numRounds, matchId }: Props) {
-  const match = await getMatchById(matchId);
+  const match = await getMatchOrNotFound(matchId);
   const t = await getTranslations("common");
 
   return (

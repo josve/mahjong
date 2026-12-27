@@ -1,37 +1,20 @@
-import Connection from "@/lib/connection";
+import "server-only";
+import {getHandsByGameId} from "@/lib/dbMatch";
+import {queryRows} from "@/lib/db/query";
 import {Game, GameWithHands} from "@/types/db";
 
 export async function getAllMatches(): Promise<Game[]> {
-  const connection = await Connection.getInstance().getConnection(); // Get a connection
-  try {
-    const [matches]: any = await connection.query(
-        "SELECT * FROM Games WHERE IS_TEST = 0 ORDER BY TIME DESC"
-    );
-    return matches;
-  } finally {
-    connection.release(); // Ensure the connection is released
-  }
+  return queryRows<Game>("SELECT * FROM Games WHERE IS_TEST = 0 ORDER BY TIME DESC");
 }
 
 export default async function fetchMatches(desc: boolean = false): Promise<GameWithHands[]> {
-  const connection = await Connection.getInstance().getConnection();
-  try {
-    let query = "SELECT * FROM Games WHERE IS_TEST = 0 ORDER BY TIME " + (desc ? "DESC" : "ASC");
+  const games = await queryRows<Game>(
+    "SELECT * FROM Games WHERE IS_TEST = 0 ORDER BY TIME " + (desc ? "DESC" : "ASC")
+  );
 
-
-    const [games]: any = await connection.query(query);
-
-    // Fetch hands for each game
-    for (const game of games) {
-      const [hands] = await connection.query(
-        "SELECT * FROM Hands WHERE GAME_ID = ? ORDER BY ROUND",
-        [game.GAME_ID]
-      );
-      game.hands = hands;
-    }
-
-    return games;
-  } finally {
-    connection.release();
+  const gamesWithHands: GameWithHands[] = [];
+  for (const game of games) {
+    gamesWithHands.push({...game, hands: await getHandsByGameId(game.GAME_ID)});
   }
+  return gamesWithHands;
 }

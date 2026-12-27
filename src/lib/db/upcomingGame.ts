@@ -1,90 +1,48 @@
 import "server-only";
 
-import Connection from "@/lib/connection";
+import { execute, queryRows } from "@/lib/db/query";
 import { UpcomingGame } from "@/types/db";
 
 export async function getNextUpcomingGame(): Promise<UpcomingGame | null> {
-    const connection = await Connection.getInstance().getConnection();
-    try {
-        const [result]: any = await connection.query(`
+    const games = await queryRows<UpcomingGame>(`
       SELECT id, game_time, meeting_link, created_at
       FROM upcoming_games
       WHERE game_time > NOW()
       ORDER BY game_time ASC
       LIMIT 1
     `);
-
-        return result.length > 0 ? result[0] : null;
-    } finally {
-        connection.release();
-    }
+    return games[0] ?? null;
 }
 
 export async function getAllUpcomingGames(): Promise<UpcomingGame[]> {
-    const connection = await Connection.getInstance().getConnection();
-    try {
-        const [result]: any = await connection.query(`
+    return queryRows<UpcomingGame>(`
       SELECT id, game_time, meeting_link, created_at
       FROM upcoming_games
       WHERE game_time > NOW()
       ORDER BY game_time ASC
     `);
-
-        return result;
-    } finally {
-        connection.release();
-    }
 }
 
-
+/** Returns the id of the new game. */
 export async function createUpcomingGame(gameTime: Date, meetingLink?: string | null): Promise<number> {
-    const connection = await Connection.getInstance().getConnection();
-    try {
-        const [result]: any = await connection.query(
-            `
-      INSERT INTO upcoming_games (game_time, meeting_link)
-      VALUES (?, ?)
-      `,
-            [gameTime, meetingLink || null]
-        );
-
-        return result.insertId; // Return the ID of the new game
-    } finally {
-        connection.release();
-    }
+    const result = await execute(
+        "INSERT INTO upcoming_games (game_time, meeting_link) VALUES (?, ?)",
+        [gameTime, meetingLink || null]
+    );
+    return result.insertId;
 }
 
+/** Returns false if there is no such game. */
 export async function updateUpcomingGame(gameId: number, gameTime: Date, meetingLink?: string | null): Promise<boolean> {
-    const connection = await Connection.getInstance().getConnection();
-    try {
-        const [result]: any = await connection.query(
-            `
-      UPDATE upcoming_games
-      SET game_time = ?, meeting_link = ?
-      WHERE id = ?
-      `,
-            [gameTime, meetingLink || null, gameId]
-        );
-
-        return result.affectedRows > 0; // Return true if the update was successful
-    } finally {
-        connection.release();
-    }
+    const result = await execute(
+        "UPDATE upcoming_games SET game_time = ?, meeting_link = ? WHERE id = ?",
+        [gameTime, meetingLink || null, gameId]
+    );
+    return result.affectedRows > 0;
 }
 
+/** Returns false if there is no such game. */
 export async function deleteUpcomingGame(gameId: number): Promise<boolean> {
-    const connection = await Connection.getInstance().getConnection();
-    try {
-        const [result]: any = await connection.query(
-            `
-      DELETE FROM upcoming_games
-      WHERE id = ?
-      `,
-            [gameId]
-        );
-
-        return result.affectedRows > 0; // Return true if a game was deleted
-    } finally {
-        connection.release();
-    }
+    const result = await execute("DELETE FROM upcoming_games WHERE id = ?", [gameId]);
+    return result.affectedRows > 0;
 }
