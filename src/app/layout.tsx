@@ -4,6 +4,7 @@ import Header from "@/components/header/header";
 import Footer from "@/components/footer/footer";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
+import {AppRouterCacheProvider} from "@mui/material-nextjs/v16-appRouter";
 import Providers from "@/components/Providers";
 import {NextIntlClientProvider} from "next-intl";
 import {getLocale, getTranslations} from "next-intl/server";
@@ -26,6 +27,7 @@ export default async function RootLayout({
     return (
         <html lang={locale}>
         <body>
+        <AppRouterCacheProvider>
         <NextIntlClientProvider>
         <Providers>
             <Header/>
@@ -52,6 +54,7 @@ export default async function RootLayout({
             <Footer/>
         </Providers>
         </NextIntlClientProvider>
+        </AppRouterCacheProvider>
         </body>
         </html>
     );
