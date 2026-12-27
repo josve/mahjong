@@ -90,8 +90,4 @@ export default class Connection {
       throw error;
     }
   }
-
-  public async closePool(): Promise<void> {
-    await this.pool.end();
-  }
 }
