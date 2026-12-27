@@ -4,8 +4,12 @@ import {AddResultResponse} from "@/types/api";
 import {handleResultRequest, ResultRequestError} from "@/lib/resultRequest";
 import {calculateRound} from "@/lib/scoring";
 
+interface LatestRoundRow extends RowDataPacket {
+  latestRound: number | null;
+}
+
 async function getNewRoundIndex(connection: PoolConnection, matchId: string) {
-  const [rows] = await connection.query<({latestRound: number | null} & RowDataPacket)[]>(
+  const [rows] = await connection.query<LatestRoundRow[]>(
       'SELECT MAX(ROUND) as latestRound FROM Hands WHERE GAME_ID = ?',
       [matchId]
   );

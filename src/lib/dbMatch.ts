@@ -113,7 +113,8 @@ export async function getTeamIdToPlayerIds(): Promise<TeamIdToPlayerIds> {
   );
   const teamIdToPlayerIds: TeamIdToPlayerIds = {};
   for (const row of rows) {
-    (teamIdToPlayerIds[row.TEAM_ID] ??= []).push(row.PLAYER_ID);
+    teamIdToPlayerIds[row.TEAM_ID] ??= [];
+    teamIdToPlayerIds[row.TEAM_ID].push(row.PLAYER_ID);
   }
   return teamIdToPlayerIds;
 }

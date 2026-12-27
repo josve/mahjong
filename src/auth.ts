@@ -29,7 +29,7 @@ function getProviders(): Provider[] {
                 email: {},
                 password: {}
             },
-            authorize: async (credentials) => {
+            authorize: (credentials) => {
                 if (process.env.DEV_MOCK_PWD !== credentials.password) {
                     throw new Error("No user found");
                 }
