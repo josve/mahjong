@@ -31,7 +31,7 @@ export default function MatchChartClient({
                                            isEditable,
                                          }: Props) {
   const t = useTranslations("matchChart");
-  const {data, loadFailed, load} = useMatchChart(matchId, autoReload);
+  const {data, loadFailed, load} = useMatchChart({matchId, autoReload});
   const options = useMemo(
       () => data && matchChartOptions({data, showPreviousRoundScore, t}),
       [data, showPreviousRoundScore, t]

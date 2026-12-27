@@ -10,34 +10,35 @@ function handsSignature(hands: readonly Hand[]): string {
   return JSON.stringify(sorted);
 }
 
-async function fetchMatchChart(matchId: string): Promise<MatchChartResponse | null> {
-  try {
-    const response = await fetch(`/api/matchChart?matchId=${matchId}`);
-    if (!response.ok) {
-      console.error(`Error fetching match chart data: HTTP ${response.status}`, await response.text());
-      return null;
-    }
-    return await response.json();
-  } catch (error) {
-    console.error("Error fetching match chart data:", error);
-    return null;
+async function fetchMatchChart(matchId: string): Promise<MatchChartResponse> {
+  const response = await fetch(`/api/matchChart?matchId=${encodeURIComponent(matchId)}`);
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${await response.text()}`);
   }
+  return response.json();
 }
 
-/** Loads a match for the chart, and with autoReload keeps it up to date while the match is played. */
-export function useMatchChart(matchId: string, autoReload: boolean) {
-  const [data, setData] = useState<MatchChartResponse | null>(null);
+interface Options {
+  readonly matchId: string;
+  /** Whether to keep the match up to date while it is played. */
+  readonly autoReload: boolean;
+}
+
+/** Loads a match for the chart. */
+export function useMatchChart({matchId, autoReload}: Options) {
+  const [data, setData] = useState<MatchChartResponse>();
   const [loadFailed, setLoadFailed] = useState(false);
   // The hands last shown, so polling notices corrected rounds as well as new ones.
-  const shownHands = useRef<string | null>(null);
+  const shownHands = useRef<string>(undefined);
 
   const load = useCallback(async () => {
     setLoadFailed(false);
-    const loaded = await fetchMatchChart(matchId);
-    if (loaded) {
+    try {
+      const loaded = await fetchMatchChart(matchId);
       shownHands.current = handsSignature(loaded.hands);
       setData(loaded);
-    } else {
+    } catch (error) {
+      console.error("Error fetching match chart data:", error);
       setLoadFailed(true);
     }
   }, [matchId]);
@@ -51,11 +52,16 @@ export function useMatchChart(matchId: string, autoReload: boolean) {
       return;
     }
     const reload = async () => {
-      const loaded = await fetchMatchChart(matchId);
-      const signature = loaded && handsSignature(loaded.hands);
-      if (loaded && signature !== shownHands.current) {
-        shownHands.current = signature;
-        setData(loaded);
+      try {
+        const loaded = await fetchMatchChart(matchId);
+        const signature = handsSignature(loaded.hands);
+        if (signature !== shownHands.current) {
+          shownHands.current = signature;
+          setData(loaded);
+        }
+      } catch (error) {
+        // Keep what is shown; the next reload may work.
+        console.error("Error fetching match chart data:", error);
       }
     };
     const interval = setInterval(() => {

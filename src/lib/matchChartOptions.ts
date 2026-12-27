@@ -185,7 +185,7 @@ export function matchChartOptions({data, showPreviousRoundScore, t}: MatchChartO
       min: ({min}) => lowestOnAxis(min),
       max: ({min, max}) => highestOnAxis(min, max),
       splitLine: {show: true},
-      axisLabel: {formatter: (value: number) => String(value)},
+      axisLabel: {formatter: String},
     },
     series: [winsPie, startingScoreLine, ...[...groupByTeam(hands)].map(teamLine)],
   };
