@@ -5,7 +5,7 @@
 //
 // Unmatched requests fall through to the real fetch.
 
-export interface FetchMockRequest {
+interface FetchMockRequest {
     url: URL;
     method: string;
     body: unknown;

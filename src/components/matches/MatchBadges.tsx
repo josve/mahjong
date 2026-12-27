@@ -29,7 +29,7 @@ interface BadgeContext {
     readonly records: MatchRecords;
 }
 
-export interface MatchBadgeDefinition {
+interface MatchBadgeDefinition {
     readonly id: string;
     /** Key in the matchBadges namespace of messages/sv.json. */
     readonly label: keyof typeof messages.matchBadges;
@@ -42,7 +42,7 @@ export interface MatchBadgeDefinition {
  * All badges that can be shown on a match card, in display order.
  * To add a new badge, append a definition here.
  */
-export const MATCH_BADGES: readonly MatchBadgeDefinition[] = [
+const MATCH_BADGES: readonly MatchBadgeDefinition[] = [
     {
         id: "limit-hand",
         label: "limitHand",

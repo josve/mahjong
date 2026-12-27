@@ -1,7 +1,7 @@
 /** The winds in the order the teams are seated in the match (TEAM_ID_1 to TEAM_ID_4), from east. */
 const WIND_ORDER = ["E", "N", "W", "S"] as const;
 
-export type Wind = typeof WIND_ORDER[number];
+type Wind = typeof WIND_ORDER[number];
 
 export interface RoundInput {
     /** The match's teams in seat order (TEAM_ID_1 to TEAM_ID_4), which decides the winds. */

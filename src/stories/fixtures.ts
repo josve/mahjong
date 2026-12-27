@@ -21,7 +21,7 @@ import type {Round} from "@/components/match/matchChartClient";
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
-export const players: PlayerOrTeam[] = [
+const players: PlayerOrTeam[] = [
     {id: "p1", name: "Anna"},
     {id: "p2", name: "Björn"},
     {id: "p3", name: "Cecilia"},
@@ -33,7 +33,7 @@ export const players: PlayerOrTeam[] = [
 // Every team has its own id, also when a single player plays alone.
 const soloTeams: PlayerOrTeam[] = players.map((p, i) => ({id: `t${i + 1}`, name: p.name}));
 
-export const teams: PlayerOrTeam[] = [
+const teams: PlayerOrTeam[] = [
     ...soloTeams,
     {id: "t-ab", name: "Draklaget"},
     {id: "t-cd", name: "Cecilia+David"},
@@ -112,7 +112,7 @@ interface GameOptions {
     autotableGameId?: string;
 }
 
-export function createGame({gameId, name, comment = "", teamIds, start, numRounds, seed, limitHandInRound, autotableGameId}: GameOptions): GameWithHands {
+function createGame({gameId, name, comment = "", teamIds, start, numRounds, seed, limitHandInRound, autotableGameId}: GameOptions): GameWithHands {
     const random = createRandom(seed);
     const hands: Hand[] = [];
     let eastIndex = 0;

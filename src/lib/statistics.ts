@@ -1,3 +1,4 @@
+import {v4 as uuidv4} from "uuid";
 import {GameWithHands, Hand, IdToColorMap, PlayerOrTeam, TeamIdToPlayerIds} from "@/types/db";
 import {buildRounds} from "@/lib/rounds";
 import {createHandBadgeContext, getHandBadges} from "@/components/match/HandBadges";
@@ -40,12 +41,6 @@ export interface WindRecord {
     W: number;
     S: number;
     [key: string]: number;
-}
-
-function uuidv4() {
-    return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c =>
-        (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16)
-    );
 }
 
 export class PlayerData {

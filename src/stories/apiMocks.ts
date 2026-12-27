@@ -4,7 +4,7 @@ import type {FetchMock} from "@/stories/fetchMock";
 import {matchChartResponse, matches, matchesDesc, teamDetails, teamsResponse} from "@/stories/fixtures";
 import {suggestTeams} from "@/lib/teamSuggestion";
 
-export const matchChartMock: FetchMock = {
+const matchChartMock: FetchMock = {
     url: "/api/matchChart",
     response: ({url}) => {
         const matchId = url.searchParams.get("matchId");

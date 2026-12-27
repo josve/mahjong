@@ -27,9 +27,9 @@ export interface ScoreMetricInfo {
 }
 
 /** Number of games in the rolling window of the form metric. */
-export const FORM_GAMES = 10;
+const FORM_GAMES = 10;
 /** Averages are shown from this many games on; before that a single game swings them too much. */
-export const MIN_GAMES_FOR_AVERAGES = 5;
+const MIN_GAMES_FOR_AVERAGES = 5;
 const INITIAL_RATING = 1500;
 const RATING_K = 32;
 
