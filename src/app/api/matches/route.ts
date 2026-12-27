@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import {PoolConnection} from "mysql2/promise";
 import Connection from "@/lib/connection";
 import { v4 as uuidv4 } from "uuid";
-import {auth} from "@/auth";
+import {mayEdit, unauthorizedResponse} from "@/lib/login";
 import {MatchesResponse} from "@/types/api";
 import {createAutotableGame} from "@/lib/autotable";
 
@@ -10,12 +10,8 @@ export async function POST(request: Request) {
   const { teamIds, matchName, matchDescription } = await request.json();
   const gameId = uuidv4();
 
-  if (process.env.REQUIRE_LOGIN) {
-    const session = await auth();
-
-    if (!session || !session.user) {
-      return NextResponse.json({error: 'Unauthorized'}, {status: 401});
-    }
+  if (!await mayEdit()) {
+    return unauthorizedResponse();
   }
 
   const autotableGameId = await createAutotableGame();

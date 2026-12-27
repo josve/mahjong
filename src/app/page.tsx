@@ -4,6 +4,7 @@ import Box from "@mui/material/Box";
 import Grid from '@mui/material/Grid';
 import fetchMatches from "@/lib/fetchMatches";
 import {auth} from "@/auth";
+import {mayEdit} from "@/lib/login";
 import {GameWithHands} from "@/types/db";
 import MatchGridItemClient from "@/components/matches/MatchGridItemClient";
 import {getTeamColors, getTeamDetails, getTeamIdToName} from "@/lib/dbMatch";
@@ -27,10 +28,7 @@ export default async function Home() {
     const t = await getTranslations("matches");
 
     const session = await auth();
-    let allowCreate = true;
-    if (process.env.REQUIRE_LOGIN) {
-        allowCreate = !!session && !!session.user;
-    }
+    const allowCreate = await mayEdit();
 
     return (
         <>

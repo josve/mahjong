@@ -2,6 +2,7 @@ import { getMatchOrNotFound } from "@/lib/matchPage";
 import MatchChart from "@/components/match/matchChart";
 import { Metadata } from "next";
 import {auth} from "@/auth";
+import {mayEdit} from "@/lib/login";
 import {getAutotableGameUrl} from "@/lib/autotable";
 import { getTranslations } from "next-intl/server";
 
@@ -33,7 +34,7 @@ export default async function Page({ params }: PageProps) {
 
   const session = await auth();
   const isLoggedIn = !!session && !!session.user;
-  const allowRegister = !process.env.REQUIRE_LOGIN || isLoggedIn;
+  const allowRegister = await mayEdit();
   const autotableUrl = isLoggedIn
     ? getAutotableGameUrl(match.AUTOTABLE_GAME_ID)
     : null;

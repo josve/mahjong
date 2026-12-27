@@ -2,7 +2,7 @@ import { getMatchOrNotFound } from "@/lib/matchPage";
 import MatchChart from "@/components/match/matchChart";
 import RegisterResultControls from "@/components/match/RegisterResultControls";
 import { Metadata } from "next";
-import {auth} from "@/auth";
+import {mayEdit} from "@/lib/login";
 import { getTranslations } from "next-intl/server";
 
 interface PageProps {
@@ -25,14 +25,10 @@ export async function generateMetadata({
 export default async function Page({ params }: PageProps) {
   const { matchId } = await params;
   await getMatchOrNotFound(matchId);
-    if (process.env.REQUIRE_LOGIN) {
-        const session = await auth();
-
-        if (!session || !session.user) {
-            const t = await getTranslations("common");
-            return <p>{t("mustBeLoggedIn")}</p>;
-        }
-    }
+  if (!await mayEdit()) {
+    const t = await getTranslations("common");
+    return <p>{t("mustBeLoggedIn")}</p>;
+  }
 
   return (
     <>

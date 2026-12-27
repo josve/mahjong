@@ -1,16 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
+import {mayEdit, unauthorizedResponse} from "@/lib/login";
 import {createUpcomingGame} from "@/lib/db/upcomingGame";
 
 export async function POST(req: NextRequest) {
     const body = await req.json();
     const { gameTime, meetingLink } = body;
 
-    if (process.env.REQUIRE_LOGIN) {
-        const session = await auth();
-        if (!session || !session.user) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
+    if (!await mayEdit()) {
+        return unauthorizedResponse();
     }
 
     if (!gameTime) {

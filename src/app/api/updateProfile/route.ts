@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {execute} from '@/lib/db/query';
 import { auth } from "@/auth";
+import {unauthorizedResponse} from "@/lib/login";
 import {UpdateProfileResponse} from "@/types/api";
 
 export async function POST(req: NextRequest) {
   const session = await auth();
 
-  if (!session || !session.user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!session?.user) {
+    return unauthorizedResponse();
   }
 
   const { color_red, color_green, color_blue, show_previous_round_score } = await req.json();
