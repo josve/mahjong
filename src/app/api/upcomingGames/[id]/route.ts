@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
+import {mayEdit, unauthorizedResponse} from "@/lib/login";
 import { updateUpcomingGame, deleteUpcomingGame } from "@/lib/db/upcomingGame";
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -7,11 +7,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const { gameTime, meetingLink } = body;
     const gameId = parseInt((await params).id, 10);
 
-    if (process.env.REQUIRE_LOGIN) {
-        const session = await auth();
-        if (!session || !session.user) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
+    if (!await mayEdit()) {
+        return unauthorizedResponse();
     }
 
     if (!gameId || isNaN(gameId)) {
@@ -37,11 +34,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const gameId = parseInt((await params).id, 10);
 
-    if (process.env.REQUIRE_LOGIN) {
-        const session = await auth();
-        if (!session || !session.user) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
+    if (!await mayEdit()) {
+        return unauthorizedResponse();
     }
 
     if (!gameId || isNaN(gameId)) {

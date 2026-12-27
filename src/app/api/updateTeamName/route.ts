@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {execute, queryRows} from '@/lib/db/query';
 import { auth } from "@/auth";
+import {unauthorizedResponse} from "@/lib/login";
 
 export async function POST(req: NextRequest) {
   const session = await auth();
 
-  if (!session || !session.user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!session?.user) {
+    return unauthorizedResponse();
   }
 
   const { teamId, teamName } = await req.json();

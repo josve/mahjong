@@ -1,8 +1,8 @@
 import "server-only";
 import {NextRequest, NextResponse} from "next/server";
 import {PoolConnection, RowDataPacket} from "mysql2/promise";
-import {auth} from "@/auth";
 import Connection from "@/lib/connection";
+import {mayEdit} from "@/lib/login";
 import {MatchForResult, seatedTeamIds, validateResult} from "@/lib/resultValidation";
 import {RoundInput} from "@/lib/scoring";
 
@@ -26,15 +26,6 @@ async function readBody(req: NextRequest) {
     return (await req.json()) ?? {};
   } catch {
     throw new ResultRequestError("Invalid JSON", 400);
-  }
-}
-
-async function requireLogin() {
-  if (process.env.REQUIRE_LOGIN) {
-    const session = await auth();
-    if (!session?.user) {
-      throw new ResultRequestError("Unauthorized", 401);
-    }
   }
 }
 
@@ -68,7 +59,9 @@ export async function handleResultRequest<T>(
   let connection: PoolConnection | undefined;
   try {
     const body = await readBody(req);
-    await requireLogin();
+    if (!await mayEdit()) {
+      throw new ResultRequestError("Unauthorized", 401);
+    }
 
     connection = await Connection.getInstance().getConnection();
     const result = await readResult(connection, body);

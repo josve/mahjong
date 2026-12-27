@@ -100,6 +100,12 @@ DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true           # Fetch the key unverified (only on
 
 The migrations (`db-migrate`) don't detect localhost, so if they fail with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` run them with `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true`.
 
+# Login
+
+Set `REQUIRE_LOGIN=true` to let only logged in users add and change matches and results. **Without it, anyone who can reach the app can do that.** Changing a profile or a team name always needs a login.
+
+Users log in with GitHub or Google (`AUTH_GITHUB_ID`, `AUTH_GOOGLE_ID`), and their email has to be in the `PlayerEmails` table.
+
 # Testing loging
 
 First add a row to the Player matching the PLAYER_ID with the EMAIL that you want to use to login.

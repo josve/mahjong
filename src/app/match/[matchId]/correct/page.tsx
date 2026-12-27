@@ -2,7 +2,7 @@ import { getMatchOrNotFound } from "@/lib/matchPage";
 import { getHandsByGameId, getTeamIdToName } from "@/lib/dbMatch";
 import RoundDisplay from "@/components/RoundDisplay";
 import { Metadata } from "next";
-import {auth} from "@/auth";
+import {mayEdit} from "@/lib/login";
 import { getTranslations } from "next-intl/server";
 import {Hand, IdToName} from "@/types/db";
 
@@ -27,12 +27,8 @@ export default async function EditPage({ params }: PageProps) {
   const { matchId } = await params;
   const t = await getTranslations();
 
-  if (process.env.REQUIRE_LOGIN) {
-    const session = await auth();
-
-    if (!session || !session.user) {
-      return <p>{t("common.mustBeLoggedIn")}</p>;
-    }
+  if (!await mayEdit()) {
+    return <p>{t("common.mustBeLoggedIn")}</p>;
   }
 
   const match = await getMatchOrNotFound(matchId);
