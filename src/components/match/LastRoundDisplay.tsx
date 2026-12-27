@@ -10,7 +10,7 @@ import {
 } from '@mui/material';
 import { CheckCircle } from '@mui/icons-material';
 import { motion, type Variants } from "motion/react";
-import {Round} from "@/components/match/matchChartClient"; // Import motion
+import {Round} from "@/lib/rounds";
 import HandBadges from "@/components/match/HandBadges";
 import { useTranslations } from "next-intl";
 
