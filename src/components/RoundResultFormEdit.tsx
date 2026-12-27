@@ -23,7 +23,7 @@ export default function RoundResultFormEdit({
   const router = useRouter();
   const t = useTranslations("match");
 
-  let winner: any  = "-1";
+  let winner: any  = "";
   let east: any = "";
 
   hands.forEach((hand: Hand) => {
@@ -46,7 +46,7 @@ export default function RoundResultFormEdit({
 
   useEffect(() => {
 
-    let winner: any  = "-1";
+    let winner: any  = "";
     let east: any = "";
 
     const initialScores = hands.reduce((acc, hand) => {
@@ -180,15 +180,16 @@ export default function RoundResultFormEdit({
           </FormControl>
 
           <FormControl fullWidth>
-            <InputLabel id="winner-label">{t("winner")}</InputLabel>
+            <InputLabel id="winner-label" shrink>{t("winner")}</InputLabel>
             <Select
                 labelId="winner-label"
                 id="winner-select"
                 label={t("winner")}
+                displayEmpty
+                notched
                 value={formData.winner}
                 onChange={handleWinnerChange}
             >
-              <MenuItem value="-1">{t("selectWinner")}</MenuItem>
               <MenuItem value="">{t("noWinner")}</MenuItem>
               {Object.entries(teamIdToName).map(([teamId, teamName]) => (
                   <MenuItem
