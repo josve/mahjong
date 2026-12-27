@@ -2,8 +2,8 @@ import React from "react";
 import {Box, Typography} from "@mui/material";
 import {GameWithHands, IdToColorMap, IdToName} from "@/types/db";
 import {useTranslations} from "next-intl";
+import {STARTING_SCORE} from "@/lib/gameRules";
 
-const STARTING_SCORE = 500;
 const WIDTH = 240;
 const HEIGHT = 90;
 /** Used for teams without a color, for example when the colors could not be fetched. */

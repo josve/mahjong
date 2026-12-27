@@ -1,5 +1,6 @@
 // Deterministic mock data used by Storybook stories and module mocks.
 
+import {STARTING_SCORE} from "@/lib/gameRules";
 import type {Session} from "next-auth";
 import type {
     GameWithHands,
@@ -275,11 +276,11 @@ export function roundFor(game: GameWithHands, round: number, eastStreak = 0): Ro
 }
 
 function totalsAfter(game: GameWithHands, round: number): { [teamId: string]: number } {
-    const totals: { [teamId: string]: number } = {};
+    const totals = new Map<string, number>();
     for (const hand of game.hands.filter((hand) => hand.ROUND <= round)) {
-        totals[hand.TEAM_ID] = (totals[hand.TEAM_ID] ?? 500) + hand.HAND_SCORE;
+        totals.set(hand.TEAM_ID, (totals.get(hand.TEAM_ID) ?? STARTING_SCORE) + hand.HAND_SCORE);
     }
-    return totals;
+    return Object.fromEntries(totals);
 }
 
 export const totalStatistics: TotalStatistics = {

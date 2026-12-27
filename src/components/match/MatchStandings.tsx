@@ -5,8 +5,8 @@ import {Box, Card, CardContent, Typography} from "@mui/material";
 import {motion} from "motion/react";
 import {Hand, IdToColorMap, IdToName} from "@/types/db";
 import {useTranslations} from "next-intl";
+import {STARTING_SCORE} from "@/lib/gameRules";
 
-const STARTING_SCORE = 500;
 
 export interface StandingsTeam {
     id: string;

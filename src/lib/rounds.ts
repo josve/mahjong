@@ -1,6 +1,5 @@
+import {STARTING_SCORE} from "@/lib/gameRules";
 import {Hand} from "@/types/db";
-
-const STARTING_SCORE = 500;
 
 export interface Round {
     hands: Hand[];

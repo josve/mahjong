@@ -15,12 +15,12 @@ import { Round } from "@/lib/rounds";
 import { getHogmodLabel } from "@/lib/hogmodLabels";
 import { getStorvinnareLabel } from "@/lib/storvinnareLabels";
 import { useTranslations } from "next-intl";
+import {LIMIT_HAND} from "@/lib/gameRules";
 import type messages from "../../../messages/sv.json";
 
 /** A key in the handBadges namespace of messages/sv.json. */
 export type HandBadgeLabelKey = keyof typeof messages.handBadges;
 
-const LIMIT_HAND = 300;
 const HIGHROLLER_HAND = 100;
 const HOGMOD_STREAK = 2;
 const STORVINNARE_STREAK = 2;

@@ -1,7 +1,5 @@
+import {isActiveMatch, STARTING_SCORE} from "@/lib/gameRules";
 import {GameWithHands} from "@/types/db";
-
-const STARTING_SCORE = 500;
-export const ACTIVE_MATCH_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 /**
  * All-time records across matches, used to decide which match cards get a record badge.
@@ -29,10 +27,6 @@ export interface MatchStats {
     readonly winnerMaxDeficit: number;
     /** Most consecutive rounds a single team stayed east. */
     readonly longestEastStreak: number;
-}
-
-export function isActiveMatch(match: GameWithHands): boolean {
-    return Date.now() - new Date(match.TIME).getTime() < ACTIVE_MATCH_WINDOW_MS;
 }
 
 /** Per-match stats, or null when no rounds have been played yet. */

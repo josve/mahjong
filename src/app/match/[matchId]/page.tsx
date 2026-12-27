@@ -1,4 +1,5 @@
 import { getMatchOrNotFound } from "@/lib/matchPage";
+import { isActiveMatch } from "@/lib/gameRules";
 import MatchChart from "@/components/match/matchChart";
 import { Metadata } from "next";
 import {auth} from "@/auth";
@@ -28,9 +29,7 @@ export default async function Page({ params }: PageProps) {
   const match = await getMatchOrNotFound(matchId);
   const t = await getTranslations("match");
 
-  const matchDate = new Date(match.TIME);
-  const isEditable =
-    new Date().getTime() - matchDate.getTime() < 24 * 60 * 60 * 1000;
+  const isEditable = isActiveMatch(match);
 
   const session = await auth();
   const isLoggedIn = !!session && !!session.user;

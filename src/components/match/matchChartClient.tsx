@@ -8,6 +8,7 @@ import {Hand, TeamIdToPlayerIds} from "@/types/db";
 import {HandWithScore} from "@/types/components";
 import type {EChartsOption} from "echarts-for-react";
 import Confetti from 'react-confetti'
+import {STARTING_SCORE} from "@/lib/gameRules";
 import LastRoundDisplay from "@/components/match/LastRoundDisplay";
 import MatchStandings, {standingsTeams} from "@/components/match/MatchStandings";
 import {buildRounds, Round} from "@/lib/rounds";
@@ -248,7 +249,7 @@ export default function MatchChartClient({
                   const handScore = param.data.name.HAND_SCORE;
                   const isWinner = param.data.name.IS_WINNER;
                   return `${teamName}: ${
-                      param.value - 500
+                      param.value - STARTING_SCORE
                   } (${t("matchChart.handDetails", {wind: windHand, hand: "HAND", isWinner: String(!!isWinner), score: handScore})})`;
                 }
                 return null;
@@ -294,7 +295,7 @@ export default function MatchChartClient({
 
 
   series.push({
-    data: rounds.map(() => 500),
+    data: rounds.map(() => STARTING_SCORE),
     type: "line",
     name: "Threshold",
     lineStyle: {
@@ -334,7 +335,7 @@ export default function MatchChartClient({
       const isWinner = winnerRound?.IS_WINNER;
 
       return {
-        value: (round.SCORE ? round.SCORE : 0) + 500,
+        value: (round.SCORE ? round.SCORE : 0) + STARTING_SCORE,
         name: round,
         itemStyle: {
           color: isWinner ? "white" : "transparent",

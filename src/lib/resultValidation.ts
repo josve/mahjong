@@ -1,4 +1,4 @@
-import {ACTIVE_MATCH_WINDOW_MS} from "@/lib/matchRecords";
+import {isActiveMatch, seatedTeamIds} from "@/lib/gameRules";
 
 export interface MatchForResult {
   TIME: string | Date;
@@ -8,14 +8,9 @@ export interface MatchForResult {
   TEAM_ID_4: string;
 }
 
-/** The match's teams in the order they are seated. */
-export function seatedTeamIds(match: MatchForResult): string[] {
-  return [match.TEAM_ID_1, match.TEAM_ID_2, match.TEAM_ID_3, match.TEAM_ID_4];
-}
-
 /** Checks a submitted or corrected round against the match. Returns an error message, or null when the round is valid. */
 export function validateResult(match: MatchForResult, scores: unknown, eastTeam: unknown, winner: unknown): string | null {
-  if (Date.now() - new Date(match.TIME).getTime() >= ACTIVE_MATCH_WINDOW_MS) {
+  if (!isActiveMatch(match)) {
     return 'Match is too old to register results';
   }
   const matchTeamIds = seatedTeamIds(match);
