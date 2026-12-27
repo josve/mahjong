@@ -4,7 +4,7 @@ import React, {useState} from "react";
 import {Alert, Box, Button, Snackbar} from "@mui/material";
 import {useRouter} from "next/navigation";
 import RoundResultFields from "@/components/match/RoundResultFields";
-import {isRoundComplete, toRoundFormValues} from "@/lib/roundForm";
+import {isRoundComplete, toRoundFormValues, toRequestValues} from "@/lib/roundForm";
 import {Hand, IdToName} from "@/types/db";
 import {useTranslations} from "next-intl";
 
@@ -36,7 +36,7 @@ export default function RoundResultFormEdit({
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({...values, matchId, round}),
+      body: JSON.stringify({...toRequestValues(values), matchId, round}),
     })
         .then(async (response) => {
           if (!response.ok) {
@@ -49,7 +49,7 @@ export default function RoundResultFormEdit({
             router.push(`/match/${matchId}/edit`);
           }, 1000);
         })
-        .catch((error) => {
+        .catch((error: unknown) => {
           setSnackbarMessage(t("resultUpdateFailed"));
           setSnackbarSeverity("error");
           setSnackbarOpen(true);

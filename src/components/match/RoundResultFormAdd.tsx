@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import {Alert, Box, Button} from "@mui/material";
 import RoundResultFields from "@/components/match/RoundResultFields";
-import {EMPTY_ROUND, isRoundComplete} from "@/lib/roundForm";
+import {EMPTY_ROUND, isRoundComplete, toRequestValues} from "@/lib/roundForm";
 import {IdToName} from "@/types/db";
 import {useTranslations} from "next-intl";
 
@@ -34,7 +34,7 @@ export default function RoundResultFormAdd({
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({...values, matchId, round}),
+      body: JSON.stringify({...toRequestValues(values), matchId, round}),
     })
         .then(async (response) => {
           // 409: the round is already registered. Reload to show it.
@@ -43,7 +43,7 @@ export default function RoundResultFormAdd({
           }
           window.location.reload();
         })
-        .catch((error) => {
+        .catch((error: unknown) => {
           console.error("Error adding result:", error);
           setError(true);
           setSubmitting(false);

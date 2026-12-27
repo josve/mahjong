@@ -10,7 +10,7 @@ const NOT_CHOSEN = "-1";
 interface Props {
   readonly teamIdToName: IdToName;
   readonly values: RoundFormValues;
-  readonly onChange: (values: RoundFormValues) => void;
+  readonly onChange: React.Dispatch<RoundFormValues>;
 }
 
 /** The scores, east and winner of a round, for the forms that add and correct one. */
@@ -30,8 +30,10 @@ export default function RoundResultFields({teamIdToName, values, onChange}: Prop
                   key={teamId}
                   label={t("scoreFor", {team: teamName})}
                   type="number"
-                  value={values.scores[teamId] ?? ""}
-                  onChange={(e) => onChange({...values, scores: {...values.scores, [teamId]: e.target.value}})}
+                  value={values.scores.get(teamId) ?? ""}
+                  onChange={(e) => {
+                    onChange({...values, scores: new Map(values.scores).set(teamId, e.target.value)});
+                  }}
                   margin="normal"
                   sx={{flex: "1 1 200px"}}
               />
@@ -44,7 +46,9 @@ export default function RoundResultFields({teamIdToName, values, onChange}: Prop
                 labelId={`${id}-east`}
                 label={t("east")}
                 value={values.eastTeam}
-                onChange={(e) => onChange({...values, eastTeam: e.target.value})}
+                onChange={(e) => {
+                  onChange({...values, eastTeam: e.target.value});
+                }}
             >
               <MenuItem value="">{t("selectEast")}</MenuItem>
               {teamItems}
@@ -59,7 +63,9 @@ export default function RoundResultFields({teamIdToName, values, onChange}: Prop
                 displayEmpty
                 notched
                 value={values.winner ?? NOT_CHOSEN}
-                onChange={(e) => onChange({...values, winner: e.target.value})}
+                onChange={(e) => {
+                  onChange({...values, winner: e.target.value});
+                }}
             >
               {values.winner === null && <MenuItem value={NOT_CHOSEN} disabled>{t("selectWinner")}</MenuItem>}
               <MenuItem value="">{t("noWinner")}</MenuItem>
