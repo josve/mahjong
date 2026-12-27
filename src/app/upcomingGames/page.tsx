@@ -15,7 +15,6 @@ export default async function UpcomingGames() {
     const upcomingGames = await getAllUpcomingGames();
 
     return (
-        <AdminUpcomingGamesPage session={session}
-                             upcomingGames={upcomingGames}/>
+        <AdminUpcomingGamesPage upcomingGames={upcomingGames}/>
     );
 }

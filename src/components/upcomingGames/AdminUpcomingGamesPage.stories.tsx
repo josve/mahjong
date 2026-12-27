@@ -1,12 +1,11 @@
 import type {Meta, StoryObj} from "@storybook/nextjs-vite";
 import AdminUpcomingGamesPage from "@/components/upcomingGames/AdminUpcomingGamesPage";
-import {session, upcomingGames} from "@/stories/fixtures";
+import {upcomingGames} from "@/stories/fixtures";
 
 const meta = {
     title: "Components/UpcomingGames/AdminUpcomingGamesPage",
     component: AdminUpcomingGamesPage,
     args: {
-        session,
         upcomingGames,
     },
 } satisfies Meta<typeof AdminUpcomingGamesPage>;
