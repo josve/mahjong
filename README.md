@@ -19,6 +19,14 @@ Note however that this way of running the system is not as strict as running it 
 nmp run build
 ```
 
+# Tests
+
+```
+npm test
+```
+
+Runs the unit tests with [Vitest](https://vitest.dev). Tests live next to the code they test (`*.test.ts`).
+
 # Storybook
 
 All pages and components have stories that render with mock data, so no database or login is needed.
