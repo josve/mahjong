@@ -1,16 +1,15 @@
 import {NextRequest} from 'next/server';
-import {PoolConnection} from "mysql2/promise";
+import {PoolConnection, RowDataPacket} from "mysql2/promise";
 import {AddResultResponse} from "@/types/api";
 import {handleResultRequest, ResultRequestError} from "@/lib/resultRequest";
 import {calculateRound} from "@/lib/scoring";
 
 async function getNewRoundIndex(connection: PoolConnection, matchId: string) {
-  const [latestRoundResult]: any = await connection.query(
+  const [rows] = await connection.query<({latestRound: number | null} & RowDataPacket)[]>(
       'SELECT MAX(ROUND) as latestRound FROM Hands WHERE GAME_ID = ?',
       [matchId]
   );
-  const latestRound = latestRoundResult[0]?.latestRound || 0;
-  return latestRound + 1;
+  return (rows[0]?.latestRound ?? 0) + 1;
 }
 
 export async function POST(req: NextRequest) {
@@ -30,9 +29,9 @@ export async function POST(req: NextRequest) {
           [matchId, teamId, hand, handScore, isWinner, wind, newRound, new Date()]
         );
       }
-    } catch (error: any) {
+    } catch (error) {
       // Two devices registered the same round at the same moment and the other one won.
-      if (error?.code === 'ER_DUP_ENTRY') {
+      if (error instanceof Error && 'code' in error && error.code === 'ER_DUP_ENTRY') {
         throw new ResultRequestError('Round is already registered', 409);
       }
       throw error;

@@ -1,10 +1,14 @@
-import NextAuth from "next-auth"
+import NextAuth, {type Session} from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 
 import Google from "next-auth/providers/google"
-import Connection from "@/lib/connection";
+import {queryRows} from "@/lib/db/query";
 import type {Provider} from "next-auth/providers";
 import GitHub from "next-auth/providers/github"
+
+/** The columns of Players. */
+type PlayerRow = Pick<Session["user"],
+    "PLAYER_ID" | "NAME" | "COLOR_RED" | "COLOR_GREEN" | "COLOR_BLUE" | "SHOW_PREVIOUS_ROUND_SCORE" | "IS_TEST">;
 
 function getProviders(): Provider[] {
     const providers: Provider[] = [];
@@ -25,13 +29,13 @@ function getProviders(): Provider[] {
                 email: {},
                 password: {}
             },
-            authorize: async (credentials: any) => {
+            authorize: async (credentials) => {
                 if (process.env.DEV_MOCK_PWD !== credentials.password) {
                     throw new Error("No user found");
                 }
 
                 return {
-                    email: credentials.email,
+                    email: typeof credentials.email === "string" ? credentials.email : null,
                 };
             },
         });
@@ -50,54 +54,44 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
   callbacks: {
     async signIn({ user, account, profile }) {
-      const connection = await Connection.getInstance().getConnection();
-      try {
-        const [rows]: any = await connection.query(
-          "SELECT * FROM PlayerEmails WHERE EMAIL = ?",
-          [user.email]
-        );
-        if (rows.length === 0) {
-          console.warn(`[auth] Sign-in denied: email ${user.email} (provider ${account?.provider}) not found in PlayerEmails`);
-          return false;
-        }
-        // GitHub only exposes the account's primary email, which we trust as verified
-        const emailTrusted = account?.provider === "github"
-          || profile?.email_verified
-          || process.env.DEV_ALLOW_INSECURE_EMAIL;
-        if (!emailTrusted) {
-          console.warn(`[auth] Sign-in denied: email ${user.email} (provider ${account?.provider}) is not verified`);
-          return false;
-        }
-        return true;
-      } finally {
-        connection.release();
+      const rows = await queryRows(
+        "SELECT * FROM PlayerEmails WHERE EMAIL = ?",
+        [user.email]
+      );
+      if (rows.length === 0) {
+        console.warn(`[auth] Sign-in denied: email ${user.email} (provider ${account?.provider}) not found in PlayerEmails`);
+        return false;
       }
+      // GitHub only exposes the account's primary email, which we trust as verified
+      const emailTrusted = account?.provider === "github"
+        || profile?.email_verified
+        || process.env.DEV_ALLOW_INSECURE_EMAIL;
+      if (!emailTrusted) {
+        console.warn(`[auth] Sign-in denied: email ${user.email} (provider ${account?.provider}) is not verified`);
+        return false;
+      }
+      return true;
     },
     async session({ session, token }) {
-      const connection = await Connection.getInstance().getConnection();
-      try {
-        const [rows]: any = await connection.query(
-          `SELECT Players.* FROM Players
-           INNER JOIN PlayerEmails ON Players.PLAYER_ID = PlayerEmails.PLAYER_ID
-           WHERE PlayerEmails.EMAIL = ?`,
-          [token.email]
-        );
-        if (rows.length > 0) {
-          const player = rows[0];
-          const firstInitial = player.NAME.charAt(0).toUpperCase();
-          session.user = {
-            ...session.user,
-            ...player,
-            firstInitial,
-            playerId: player.PLAYER_ID,
-            name: player.NAME,
-            userColor: 'rgb(' + player.COLOR_RED + "," + player.COLOR_GREEN + "," + player.COLOR_BLUE +")", 
-          };
-        }
-        return session;
-      } finally {
-        connection.release();
+      const rows = await queryRows<PlayerRow>(
+        `SELECT Players.* FROM Players
+         INNER JOIN PlayerEmails ON Players.PLAYER_ID = PlayerEmails.PLAYER_ID
+         WHERE PlayerEmails.EMAIL = ?`,
+        [token.email]
+      );
+      if (rows.length > 0) {
+        const player = rows[0];
+        const firstInitial = player.NAME.charAt(0).toUpperCase();
+        session.user = {
+          ...session.user,
+          ...player,
+          firstInitial,
+          playerId: player.PLAYER_ID,
+          name: player.NAME,
+          userColor: 'rgb(' + player.COLOR_RED + "," + player.COLOR_GREEN + "," + player.COLOR_BLUE +")", 
+        };
       }
+      return session;
     },
   },
 });

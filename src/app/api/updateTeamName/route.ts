@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {PoolConnection} from "mysql2/promise";
-import Connection from '@/lib/connection';
+import {execute, queryRows} from '@/lib/db/query';
 import { auth } from "@/auth";
 
 export async function POST(req: NextRequest) {
@@ -17,10 +16,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Incorrect playerId' }, { status: 500 });
   }
 
-  let connection: PoolConnection | undefined;
   try {
-    connection = await Connection.getInstance().getConnection();
-    const [rows]: any = await connection.query(
+    const rows = await queryRows(
       `SELECT * FROM Teams WHERE TEAM_ID = ? AND PLAYER_ID = ?`,
       [teamId, playerId]
     );
@@ -30,12 +27,12 @@ export async function POST(req: NextRequest) {
     }
 
     if (teamName === "") {
-      await connection.query(
+      await execute(
         `DELETE FROM TeamAttributes WHERE TEAM_ID = ? AND ATTRIBUTE = 'alias'`,
         [teamId]
       );
     } else {
-      await connection.query(
+      await execute(
         `INSERT INTO TeamAttributes (TEAM_ID, ATTRIBUTE, VALUE) VALUES (?, 'alias', ?)
          ON DUPLICATE KEY UPDATE VALUE = VALUES(VALUE)`,
         [teamId, teamName]
@@ -46,7 +43,5 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error('Error updating team name:', error);
     return NextResponse.json({ error: 'Failed to update team name' }, { status: 500 });
-  } finally {
-    connection?.release();
   }
 }

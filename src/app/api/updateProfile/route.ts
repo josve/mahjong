@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {PoolConnection} from "mysql2/promise";
-import Connection from '@/lib/connection';
+import {execute} from '@/lib/db/query';
 import { auth } from "@/auth";
 import {UpdateProfileResponse} from "@/types/api";
 
@@ -12,16 +11,14 @@ export async function POST(req: NextRequest) {
   }
 
   const { color_red, color_green, color_blue, show_previous_round_score } = await req.json();
-  const playerId = (session.user as any).playerId;
+  const playerId = session.user.playerId;
 
   if (!playerId) {
     return NextResponse.json({ error: 'Incorrect playerId' }, { status: 500 });
   }
 
-  let connection: PoolConnection | undefined;
   try {
-    connection = await Connection.getInstance().getConnection();
-    await connection.query(
+    await execute(
       `UPDATE Players SET COLOR_RED = ?, COLOR_GREEN = ?, COLOR_BLUE = ?, SHOW_PREVIOUS_ROUND_SCORE = ? WHERE PLAYER_ID = ?`,
       [color_red, color_green, color_blue, show_previous_round_score, playerId]
     );
@@ -32,7 +29,5 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error('Error updating profile:', error);
     return NextResponse.json({ error: 'Failed to update profile' }, { status: 500 });
-  } finally {
-    connection?.release();
   }
 }
