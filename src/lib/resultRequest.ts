@@ -3,7 +3,7 @@ import {NextRequest, NextResponse} from "next/server";
 import {PoolConnection, RowDataPacket} from "mysql2/promise";
 import {auth} from "@/auth";
 import Connection from "@/lib/connection";
-import {MatchForResult, validateResult} from "@/lib/resultValidation";
+import {MatchForResult, seatedTeamIds, validateResult} from "@/lib/resultValidation";
 import {RoundInput} from "@/lib/scoring";
 
 /** Thrown to answer a request to add or correct a round with an error. */
@@ -53,7 +53,7 @@ async function readResult(connection: PoolConnection, body: any): Promise<RoundI
   }
   // The forms send the scores as text; store them as numbers.
   const numericScores = Object.fromEntries(Object.entries(scores).map(([teamId, hand]) => [teamId, Number(hand)]));
-  return {scores: numericScores, eastTeam, winner};
+  return {teamIds: seatedTeamIds(matchRows[0]), scores: numericScores, eastTeam, winner};
 }
 
 /**
