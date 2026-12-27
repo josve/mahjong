@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {ACTIVE_MATCH_WINDOW_MS} from "@/lib/matchRecords";
+import {ACTIVE_MATCH_WINDOW_MS} from "@/lib/gameRules";
 import {validateResult} from "@/lib/resultValidation";
 
 const match = {TIME: new Date(), TEAM_ID_1: "a", TEAM_ID_2: "b", TEAM_ID_3: "c", TEAM_ID_4: "d"};

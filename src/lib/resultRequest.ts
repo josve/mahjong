@@ -3,7 +3,8 @@ import {NextRequest, NextResponse} from "next/server";
 import {PoolConnection, RowDataPacket} from "mysql2/promise";
 import Connection from "@/lib/connection";
 import {mayEdit} from "@/lib/login";
-import {MatchForResult, seatedTeamIds, validateResult} from "@/lib/resultValidation";
+import {seatedTeamIds} from "@/lib/gameRules";
+import {MatchForResult, validateResult} from "@/lib/resultValidation";
 import {RoundInput} from "@/lib/scoring";
 
 /** Thrown to answer a request to add or correct a round with an error. */

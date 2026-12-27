@@ -12,11 +12,11 @@ import UndoIcon from '@mui/icons-material/Undo';
 import SportsScoreIcon from '@mui/icons-material/SportsScore';
 import CastleIcon from '@mui/icons-material/Castle';
 import { GameWithHands } from "@/types/db";
-import { getMatchStats, isActiveMatch, MatchRecords, MatchStats } from "@/lib/matchRecords";
+import { isActiveMatch, LIMIT_HAND } from "@/lib/gameRules";
+import { getMatchStats, MatchRecords, MatchStats } from "@/lib/matchRecords";
 import { useTranslations } from "next-intl";
 import type messages from "../../../messages/sv.json";
 
-const LIMIT_HAND = 300;
 /** How far behind the leader the eventual winner must have been to count as a comeback. */
 const COMEBACK_DEFICIT = 500;
 /** Final margins below this between the winner and the runner-up make a thriller. */
