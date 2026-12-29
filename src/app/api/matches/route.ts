@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
 import {PoolConnection} from "mysql2/promise";
 import Connection from "@/lib/connection";
-import { v4 as uuidv4 } from "uuid";
 import {mayEdit, unauthorizedResponse} from "@/lib/login";
 import {MatchesResponse} from "@/types/api";
 import {createAutotableGame} from "@/lib/autotable";
 
 export async function POST(request: Request) {
   const { teamIds, matchName, matchDescription } = await request.json();
-  const gameId = uuidv4();
+  const gameId = crypto.randomUUID();
 
   if (!await mayEdit()) {
     return unauthorizedResponse();

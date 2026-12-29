@@ -129,7 +129,7 @@ const ComebackChart: React.FC<ComebackChartProps> = ({stats, includeTeams}) => {
                     <Typography variant="subtitle1" sx={{fontWeight: "bold", mb: 1}}>{t("biggest")}</Typography>
                     <Box component="ol" sx={{m: 0, pl: 3}}>
                         {biggest.map(({data, comeback}, index) => (
-                            <Box component="li" key={comeback.comebackIndex}
+                            <Box component="li" key={`${data.id}-${comeback.gameIndex}`}
                                  sx={{fontSize: index === 0 ? "1.15em" : "1em", py: 0.25}}>
                                 <Box component="strong" sx={{color: data.color}}>{data.name}</Box>
                                 {" — "}{t("biggestDescription", {deficit: countFormat.format(comeback.deficit)})}
