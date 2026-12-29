@@ -11,7 +11,7 @@ import {
     Alert,
 } from "@mui/material";
 import UpcomingGamesTable from "./UpcomingGamesTable";
-import moment from 'moment';
+import dayjs from 'dayjs';
 import { useTranslations } from "next-intl";
 import { toDateTimeInput } from "@/lib/formatting";
 
@@ -21,7 +21,7 @@ interface AdminUpcomingGamesPageProps {
 
 /** A month from now at 19:00, as the value of the date field. */
 const suggestedGameTime = () =>
-    toDateTimeInput(moment().add(1, "month").set({hour: 19, minute: 0, second: 0}).toDate());
+    toDateTimeInput(dayjs().add(1, "month").hour(19).minute(0).second(0).toDate());
 
 export default function AdminUpcomingGamesPage({upcomingGames}: AdminUpcomingGamesPageProps) {
     const t = useTranslations();

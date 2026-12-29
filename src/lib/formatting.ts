@@ -1,4 +1,4 @@
-import moment from "moment";
+import dayjs from "dayjs";
 
 //various shared formatting functions
 
@@ -43,5 +43,5 @@ export function escapeRichText(text: string): string {
 
 /** The value of an <input type="datetime-local">, which is in the user's own time zone. */
 export function toDateTimeInput(time: Date | string): string {
-	return moment(time).format("YYYY-MM-DDTHH:mm");
+	return dayjs(time).format("YYYY-MM-DDTHH:mm");
 }

@@ -1,6 +1,9 @@
 // lib/ics.ts
 
-import moment from "moment";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+
+dayjs.extend(utc);
 
 /**
  * Generates a string in .ics (iCalendar) format.
@@ -21,13 +24,13 @@ export function generateICS({
     start: Date;
     end: Date;
 }): string {
-    // Convert to moment objects in UTC
-    const startMoment = moment(start).utc();
-    const endMoment = moment(end).utc();
+    // Convert to UTC
+    const startUtc = dayjs(start).utc();
+    const endUtc = dayjs(end).utc();
 
     // Format datetimes in ICS-compatible style, e.g., "20250107T140000Z"
-    const startStr = startMoment.format("YYYYMMDDTHHmmss[Z]");
-    const endStr = endMoment.format("YYYYMMDDTHHmmss[Z]");
+    const startStr = startUtc.format("YYYYMMDDTHHmmss[Z]");
+    const endStr = endUtc.format("YYYYMMDDTHHmmss[Z]");
 
     const icsContent = [
         "BEGIN:VCALENDAR",

@@ -1,4 +1,3 @@
-import {v4 as uuidv4} from "uuid";
 import {GameWithHands, Hand, IdToColorMap, PlayerOrTeam, TeamIdToPlayerIds} from "@/types/db";
 import {buildRounds} from "@/lib/rounds";
 import {createHandBadgeContext, getHandBadges} from "@/components/match/HandBadges";
@@ -6,7 +5,6 @@ import {createHandBadgeContext, getHandBadges} from "@/components/match/HandBadg
 export interface HighRollerInfo {
     gameIndex: number;
     hand: number;
-    highRollerIndex: string;
     isTeam: boolean;
 }
 
@@ -14,7 +12,6 @@ export interface ComebackInfo {
     gameIndex: number;
     lowestPosition: number;
     deficit: number;
-    comebackIndex: string;
     isTeam: boolean;
 }
 
@@ -131,7 +128,6 @@ export class PlayerData {
             this.highRollers.push({
                 gameIndex: gameIndex,
                 hand: hand.HAND,
-                highRollerIndex: uuidv4(),
                 isTeam: isPartOfTeam
             });
         }
@@ -142,7 +138,6 @@ export class PlayerData {
             gameIndex,
             lowestPosition,
             deficit,
-            comebackIndex: uuidv4(),
             isTeam,
         });
     }
